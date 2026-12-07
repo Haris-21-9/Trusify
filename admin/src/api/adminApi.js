@@ -60,6 +60,12 @@ async function apiRequest(path, options = {}) {
         continue;
       }
 
+      if (!contentType.includes('application/json')) {
+        throw new Error(
+          `Backend API returned non-JSON response for ${API_BASE_URL}${path}. Check that VITE_API_URL points to your Trusify backend /api URL.`
+        );
+      }
+
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
         const err = new Error(data.message || `Request failed (${response.status})`);

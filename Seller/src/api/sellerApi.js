@@ -82,6 +82,15 @@ const requestJson = async (path, options = {}) => {
     headers,
   });
 
+  const contentType = response.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    const err = new Error(
+      `Backend API returned non-JSON response for ${API_BASE_URL}${path}. Check that VITE_API_URL points to your Trusify backend /api URL.`
+    );
+    err.status = response.status;
+    throw err;
+  }
+
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
     const err = new Error(data.message || `Request failed (${response.status})`);
@@ -99,6 +108,18 @@ export const loginSellerApi = (payload) =>
 
 export const verifySeller2FaApi = (payload) =>
   requestJson('/auth/login/verify-2fa', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+
+export const verifySellerEmailOtpApi = (payload) =>
+  requestJson('/auth/signup/verify-email-otp', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+
+export const resendSellerEmailOtpApi = (payload) =>
+  requestJson('/auth/signup/resend-email-otp', {
     method: 'POST',
     body: JSON.stringify(payload),
   });
@@ -254,6 +275,15 @@ export const fetchGlobalBrandConfig = async () => {
     cache: 'no-store',
     headers: { 'X-Terminal-Source': 'seller-terminal' },
   });
+  const contentType = response.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    const err = new Error(
+      `Backend API returned non-JSON response for ${API_BASE_URL}${path}. Check that VITE_API_URL points to your Trusify backend /api URL.`
+    );
+    err.status = response.status;
+    throw err;
+  }
+
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
     const err = new Error(data.message || `Request failed (${response.status})`);

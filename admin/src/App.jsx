@@ -19,6 +19,7 @@ import WebsiteSettingsPage, {
   readLocalUnauthBrandDraft,
 } from './pages/WebsiteSettingsPage/WebsiteSettingsPage';
 import EditProfilePage from './pages/EditProfilePage/EditProfilePage';
+import AdminLoginPage from './pages/AdminLoginPage/AdminLoginPage';
 import { formatCurrencyPKR, getInitials } from './utils/formatters';
 import {
   DEFAULT_ADMIN_THEME,
@@ -625,6 +626,23 @@ export default function App() {
 
         if (!active) return;
 
+        if (
+          (meRes.status === 'rejected' &&
+            (meRes.reason?.status === 401 || meRes.reason?.status === 403)) ||
+          (overviewRes.status === 'rejected' &&
+            (overviewRes.reason?.status === 401 || overviewRes.reason?.status === 403))
+        ) {
+          try {
+            localStorage.removeItem('trusify_admin_token');
+            localStorage.removeItem('trusify_token');
+            localStorage.removeItem('trusify_user');
+          } catch {
+            // Ignore storage errors
+          }
+          setHasAuthToken(false);
+          return;
+        }
+
         if (meRes.status === 'fulfilled' && meRes.value?.user) {
           const user = meRes.value.user;
           const name = user.name || 'Admin';
@@ -757,7 +775,7 @@ export default function App() {
       document.removeEventListener('visibilitychange', onVisibilityRefresh);
       clearInterval(pollTimer);
     };
-  }, [applyOverviewState]);
+  }, [applyOverviewState, hasAuthToken]);
 
   useEffect(() => {
     const token = getAuthToken();
@@ -808,7 +826,7 @@ export default function App() {
     return () => {
       active = false;
     };
-  }, [activePage, applyOverviewState]);
+  }, [activePage, applyOverviewState, hasAuthToken]);
 
   const showToast = useCallback((message, tone = 'success') => {
     setToast({ message, tone });
@@ -818,6 +836,25 @@ export default function App() {
     setBuyers(nextBuyers);
     setBuyersSummary(nextSummary);
   }, []);
+
+  const handleAdminLoginSuccess = ({ token, user }) => {
+    try {
+      if (token) {
+        localStorage.setItem('trusify_admin_token', token);
+        localStorage.setItem('trusify_token', token);
+      }
+      if (user) {
+        localStorage.setItem('trusify_user', JSON.stringify(user));
+      }
+    } catch {
+      // Ignore storage quota errors
+    }
+    if (user) {
+      setAdminProfile(readStoredAdminProfile());
+    }
+    setHasAuthToken(true);
+    showToast(`Welcome back, ${user?.name || 'Admin'}!`, 'success');
+  };
 
   const handleSignOut = () => {
     try {
@@ -1388,6 +1425,26 @@ export default function App() {
     openDisputes: disputes.filter((d) => d.status !== 'Resolved').length,
     unreadNotifications: unreadNotificationsCount,
   };
+
+  if (!hasAuthToken) {
+    return (
+      <>
+        <AdminLoginPage
+          brandIdentity={liveBrandPreview || platformSettings}
+          onLoginSuccess={handleAdminLoginSuccess}
+        />
+        {toast && (
+          <div
+            className={`app-toast app-toast--${toast.tone}`}
+            role="status"
+            aria-live="polite"
+          >
+            <span>{toast.message}</span>
+          </div>
+        )}
+      </>
+    );
+  }
 
   return (
     <div

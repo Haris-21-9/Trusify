@@ -52,6 +52,7 @@ import SellerNotificationsPage from './pages/SellerNotificationsPage/SellerNotif
 import SellerSettingsPage from './pages/SellerSettingsPage/SellerSettingsPage';
 import SellerPageSettings from './pages/SellerPageSettings/SellerPageSettings';
 import SellerProfilePage from './pages/SellerProfilePage/SellerProfilePage';
+import SellerLoginPage from './pages/SellerLoginPage/SellerLoginPage';
 
 const mapBackendProduct = (p) => ({
   _id: p._id,
@@ -329,6 +330,7 @@ export default function App() {
     const s = getStoredSellerSession();
     return Boolean(s.token && (adminLaunch?.vendorId || s.vendorId || s.user?._id));
   });
+  const [sellerSessionNonce, setSellerSessionNonce] = useState(0);
   const [globalBrandConfig, setGlobalBrandConfig] = useState(null);
 
   const effectiveBranding = useMemo(() => {
@@ -609,7 +611,7 @@ export default function App() {
     return () => {
       active = false;
     };
-  }, [adminLaunch]);
+  }, [adminLaunch, hasSellerSession, sellerSessionNonce]);
 
   const forecasts = useMemo(
     () =>
@@ -1082,6 +1084,7 @@ export default function App() {
     setSubOrders([]);
     setSearchQuery('');
     setActivePage('overview');
+    setHasSellerSession(false);
     showToast('You have been logged out of your seller session.');
   };
 
@@ -1580,6 +1583,52 @@ export default function App() {
     setReturningToAdmin(false);
     window.location.href = targetAdminUrl;
   };
+
+  const handleSellerLoginSuccess = ({ token, user }) => {
+    const vendorId = user?._id || user?.id || '';
+    try {
+      if (token) {
+        localStorage.setItem('trusify_seller_token', token);
+        localStorage.setItem('trusify_token', token);
+      }
+      if (vendorId) {
+        localStorage.setItem('trusify_seller_vendor_id', String(vendorId));
+      }
+      localStorage.setItem('trusify_launched_by_admin', 'false');
+      localStorage.removeItem('trusify_admin_return_url');
+      sessionStorage.removeItem('trusify_admin_viewing_vendor');
+      if (user) {
+        localStorage.setItem('trusify_user', JSON.stringify(user));
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    setLaunchedByAdmin(false);
+    if (user) {
+      setStoreProfile(buildEmptyStoreProfile(user));
+    }
+    setActivePage('overview');
+    setHasSellerSession(true);
+    setSellerSessionNonce((n) => n + 1);
+    showToast(`Welcome back, ${user?.storeName || user?.name || 'Seller'}!`);
+  };
+
+  if (!hasSellerSession) {
+    return (
+      <>
+        <SellerLoginPage
+          branding={effectiveBranding}
+          onLoginSuccess={handleSellerLoginSuccess}
+        />
+        {toastMessage && (
+          <div className="seller-toast" role="status" aria-live="polite">
+            <span className="seller-toast-dot" />
+            <span>{toastMessage}</span>
+          </div>
+        )}
+      </>
+    );
+  }
 
   return (
     <div
