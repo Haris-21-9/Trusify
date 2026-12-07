@@ -1,0 +1,310 @@
+:root {
+  /* Unified Brand Theme & Visual System (Defaults: Trusify Classic Light) */
+  --bg-canvas: var(--admin-canvas-bg, #F8FAFC);
+  --bg-surface: var(--admin-card-bg, #FFFFFF);
+  --bg-surface-muted: #F1F5F9;
+  --border-subtle: var(--admin-card-border, #E2E8F0);
+  --border-strong: #CBD5E1;
+
+  --text-primary: #0F172A;
+  --text-secondary: #64748B;
+  --text-tertiary: #94A3B8;
+
+  --brand-accent: var(--admin-accent, #FF5A1F);
+  --brand-accent-hover: var(--admin-accent-hover, #E6480F);
+  --brand-tint: var(--admin-accent-soft, #FFF7ED);
+  --brand-tint-border: var(--admin-accent-border, #FED7AA);
+
+  --graph-primary: var(--admin-graph-primary, #FF5A1F);
+  --graph-secondary: var(--admin-graph-secondary, #10B981);
+
+  --status-success: #10B981;
+  --status-success-bg: #ECFDF5;
+  --status-success-text: #047857;
+
+  --status-warning: #F59E0B;
+  --status-warning-bg: #FFFBEB;
+  --status-warning-text: #B45309;
+
+  --status-danger: #EF4444;
+  --status-danger-bg: #FEF2F2;
+  --status-danger-text: #B91C1C;
+
+  --status-info: #3B82F6;
+  --status-info-bg: #EFF6FF;
+  --status-info-text: #1D4ED8;
+
+  --shadow-card: 0 4px 20px rgba(15, 23, 42, 0.04);
+  --shadow-card-hover: 0 12px 28px rgba(15, 23, 42, 0.08);
+  --shadow-popover: 0 18px 40px rgba(15, 23, 42, 0.12);
+  --topbar-bg: var(--admin-navbar-bg, #FFFFFF);
+  --unread-surface: #FFFBF8;
+  --toast-bg: #0F172A;
+
+  --sidebar-width: 260px;
+  --sidebar-collapsed-width: 80px;
+  --topbar-height: 72px;
+
+  --radius-sm: var(--admin-radius-sm, 8px);
+  --radius-md: var(--admin-radius, 12px);
+  --radius-lg: var(--admin-radius-lg, 16px);
+  --radius-full: 9999px;
+
+  --transition-fast: 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-smooth: 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-theme='dark'],
+:root.dark-admin,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg-canvas: var(--admin-canvas-bg, #0B1120);
+  --bg-surface: var(--admin-card-bg, #111827);
+  --bg-surface-muted: #1E293B;
+  --border-subtle: var(--admin-card-border, #1F2937);
+  --border-strong: #334155;
+
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-tertiary: #64748B;
+
+  --brand-accent: var(--admin-accent, #FF5A1F);
+  --brand-accent-hover: var(--admin-accent-hover, #FF6E38);
+  --brand-tint: var(--admin-accent-soft, rgba(255, 90, 31, 0.14));
+  --brand-tint-border: var(--admin-accent-border, rgba(255, 90, 31, 0.34));
+
+  --status-success: #10B981;
+  --status-success-bg: rgba(16, 185, 129, 0.14);
+  --status-success-text: #34D399;
+
+  --status-warning: #F59E0B;
+  --status-warning-bg: rgba(245, 158, 11, 0.14);
+  --status-warning-text: #FBBF24;
+
+  --status-danger: #EF4444;
+  --status-danger-bg: rgba(239, 68, 68, 0.14);
+  --status-danger-text: #F87171;
+
+  --status-info: #3B82F6;
+  --status-info-bg: rgba(59, 130, 246, 0.14);
+  --status-info-text: #60A5FA;
+
+  --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.3);
+  --shadow-card-hover: 0 12px 28px rgba(0, 0, 0, 0.42);
+  --shadow-popover: 0 18px 40px rgba(0, 0, 0, 0.55);
+  --topbar-bg: var(--admin-navbar-bg, #0F172A);
+  --unread-surface: rgba(255, 90, 31, 0.08);
+  --toast-bg: #1E293B;
+}
+
+:root.no-animations *,
+:root.no-animations *::before,
+:root.no-animations *::after {
+  animation-duration: 0.001ms !important;
+  animation-delay: 0ms !important;
+  transition-duration: 0.001ms !important;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Tabular numbers for KPIs and financial tables */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-tertiary);
+}
+
+/* Keyframe Animations */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(36px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes pulseLive {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 0.45;
+  }
+}
+
+@keyframes barRise {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* Shell Layout */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+:root.landmark-wallpaper .app-shell {
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--brand-accent) 14%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 24px 24px;
+}
+
+.app-main {
+  flex: 1;
+  min-width: 0;
+  margin-left: var(--sidebar-width);
+  display: flex;
+  flex-direction: column;
+  transition: margin-left var(--transition-smooth);
+}
+
+.app-shell--collapsed .app-main {
+  margin-left: var(--sidebar-collapsed-width);
+}
+
+.app-shell--resizing {
+  user-select: none;
+  cursor: col-resize;
+}
+
+.app-shell--resizing .app-main,
+.app-shell--resizing .sidebar {
+  transition: none !important;
+}
+
+.app-content {
+  flex: 1;
+  padding: 24px 28px 40px;
+  max-width: 1520px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* Global Toast Feedback Banner */
+.app-toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  background-color: var(--toast-bg);
+  color: #FFFFFF;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-popover);
+  font-size: 0.875rem;
+  font-weight: 500;
+  animation: fadeUp 0.25s ease forwards;
+}
+
+.app-toast--success {
+  border-left: 4px solid var(--status-success);
+}
+
+.app-toast--warning {
+  border-left: 4px solid var(--status-warning);
+}
+
+.app-toast--danger {
+  border-left: 4px solid var(--status-danger);
+}
+
+@media (max-width: 1024px) {
+  .app-main,
+  .app-shell--collapsed .app-main {
+    margin-left: var(--sidebar-collapsed-width);
+  }
+
+  .app-content {
+    padding: 20px 18px 32px;
+  }
+}
+
+@media (max-width: 640px) {
+  .app-main,
+  .app-shell--collapsed .app-main {
+    margin-left: 0;
+  }
+}

@@ -1,0 +1,243 @@
+.tcs-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1350;
+  background-color: rgba(15, 23, 42, 0.55);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.tcs-drawer {
+  width: 100%;
+  max-width: 440px;
+  height: 100%;
+  background-color: #FFFFFF;
+  border-left: 1px solid #E2E8F0;
+  box-shadow: -18px 0 40px rgba(15, 23, 42, 0.22);
+  display: flex;
+  flex-direction: column;
+}
+
+.tcs-drawer__head {
+  padding: 18px 20px;
+  border-bottom: 1px solid #E2E8F0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tcs-drawer__eyebrow {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #FF5A1F;
+}
+
+.tcs-drawer__head h3 {
+  margin: 2px 0 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #0F172A;
+}
+
+.tcs-drawer__head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tcs-drawer__icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid #E2E8F0;
+  background-color: #F8FAFC;
+  color: #475569;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.tcs-drawer__body {
+  padding: 18px 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.tcs-drawer__state,
+.tcs-drawer__empty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 18px;
+  border-radius: 10px;
+  background-color: #F8FAFC;
+  color: #475569;
+  font-size: 0.82rem;
+}
+
+.tcs-drawer__error {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background-color: #FEF2F2;
+  border: 1px solid #FECACA;
+  color: #DC2626;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.tcs-drawer__status-card {
+  padding: 15px;
+  border-radius: 12px;
+  background-color: #FFF7ED;
+  border: 1px solid #FED7AA;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tcs-drawer__status-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.tcs-drawer__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: #FF5A1F;
+  color: #FFFFFF;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.tcs-drawer__status-top small {
+  font-size: 0.72rem;
+  color: #9A3412;
+  font-weight: 600;
+}
+
+.tcs-drawer__summary {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: #7C2D12;
+  white-space: pre-line;
+}
+
+.tcs-drawer__route-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #FED7AA;
+}
+
+.tcs-drawer__route-grid small {
+  display: block;
+  font-size: 0.68rem;
+  color: #9A3412;
+}
+
+.tcs-drawer__route-grid strong {
+  font-size: 0.77rem;
+  color: #0F172A;
+}
+
+.tcs-drawer__timeline-section h4 {
+  margin: 0 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #0F172A;
+}
+
+.tcs-drawer__timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.tcs-drawer__step {
+  display: flex;
+  gap: 12px;
+}
+
+.tcs-drawer__rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tcs-drawer__node {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background-color: #F1F5F9;
+  color: #475569;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.tcs-drawer__step.is-latest .tcs-drawer__node {
+  background-color: #FF5A1F;
+  color: #FFFFFF;
+}
+
+.tcs-drawer__line {
+  width: 2px;
+  flex: 1;
+  min-height: 20px;
+  background-color: #E2E8F0;
+}
+
+.tcs-drawer__step-copy {
+  padding-bottom: 16px;
+}
+
+.tcs-drawer__step-copy strong {
+  display: block;
+  font-size: 0.82rem;
+  color: #0F172A;
+}
+
+.tcs-drawer__step-meta {
+  margin-top: 3px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.73rem;
+  color: #64748B;
+}
+
+.tcs-drawer__step-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tcs-drawer__spin {
+  animation: tcsDrawerSpin 0.9s linear infinite;
+}
+
+@keyframes tcsDrawerSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}

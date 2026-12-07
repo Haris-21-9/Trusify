@@ -1,0 +1,257 @@
+.notification-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.notification-feed__empty {
+  padding: 46px 20px;
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--border-subtle);
+  background-color: var(--bg-canvas);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  color: var(--text-tertiary);
+}
+
+.notification-feed__empty svg {
+  color: var(--status-success);
+  margin-bottom: 4px;
+}
+
+.notification-feed__empty strong {
+  font-size: 0.94rem;
+  color: var(--text-primary);
+}
+
+.notification-feed__empty span {
+  font-size: 0.8rem;
+  max-width: 460px;
+  line-height: 1.45;
+}
+
+.notification-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+  opacity: 0;
+  animation: fadeUp 0.3s ease forwards;
+}
+
+.notification-card--delay-0 {
+  animation-delay: 20ms;
+}
+.notification-card--delay-1 {
+  animation-delay: 60ms;
+}
+.notification-card--delay-2 {
+  animation-delay: 100ms;
+}
+.notification-card--delay-3 {
+  animation-delay: 140ms;
+}
+.notification-card--delay-4 {
+  animation-delay: 180ms;
+}
+
+.notification-card.is-unread {
+  background-color: var(--unread-surface);
+  border-color: var(--brand-tint-border);
+}
+
+.notification-card--critical.is-unread {
+  border-left: 3px solid var(--status-danger);
+}
+
+.notification-card--warning.is-unread {
+  border-left: 3px solid var(--status-warning);
+}
+
+.notification-card--info.is-unread,
+.notification-card--success.is-unread {
+  border-left: 3px solid var(--brand-accent);
+}
+
+.notification-card:hover {
+  box-shadow: var(--shadow-card);
+}
+
+.notification-card__icon-box {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-md);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.notification-card__icon-box.is-accent {
+  background-color: var(--brand-tint);
+  color: var(--brand-accent);
+  border: 1px solid var(--brand-tint-border);
+}
+
+.notification-card__icon-box.is-warning {
+  background-color: var(--status-warning-bg);
+  color: var(--status-warning-text);
+}
+
+.notification-card__icon-box.is-info {
+  background-color: var(--status-info-bg);
+  color: var(--status-info-text);
+}
+
+.notification-card__icon-box.is-neutral {
+  background-color: var(--bg-surface-muted);
+  color: var(--text-secondary);
+}
+
+.notification-card__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.notification-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.notification-card__badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.notification-card__unread-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--brand-accent);
+  flex-shrink: 0;
+}
+
+.notification-card__title {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.notification-card__type-pill {
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.notification-card__type-pill.is-accent {
+  background-color: var(--brand-tint);
+  color: var(--brand-accent);
+}
+
+.notification-card__type-pill.is-warning {
+  background-color: var(--status-warning-bg);
+  color: var(--status-warning-text);
+}
+
+.notification-card__type-pill.is-info {
+  background-color: var(--status-info-bg);
+  color: var(--status-info-text);
+}
+
+.notification-card__type-pill.is-neutral {
+  background-color: var(--bg-surface-muted);
+  color: var(--text-secondary);
+}
+
+.notification-card__severity-pill {
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background-color: var(--status-danger-bg);
+  color: var(--status-danger-text);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.notification-card__read-pill {
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background-color: var(--status-success-bg);
+  color: var(--status-success-text);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.notification-card__time {
+  font-size: 0.74rem;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
+
+.notification-card__message {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.notification-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.notification-card__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-canvas);
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.notification-card__btn:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.notification-card__btn--accent {
+  background-color: var(--brand-tint);
+  border-color: var(--brand-tint-border);
+  color: var(--brand-accent);
+}
+
+.notification-card__btn--accent:hover {
+  background-color: var(--brand-accent);
+  border-color: var(--brand-accent);
+  color: #FFFFFF;
+}
+
+.notification-card__btn--danger:hover {
+  background-color: var(--status-danger-bg);
+  border-color: #FECACA;
+  color: var(--status-danger-text);
+}

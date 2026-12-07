@@ -1,0 +1,227 @@
+.buyers-mgmt-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.buyers-mgmt-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.buyers-kpi-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.buyers-kpi-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.77rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.buyers-kpi-icon {
+  color: var(--text-tertiary);
+}
+
+.buyers-kpi-icon.is-emerald {
+  color: #10B981;
+}
+
+.buyers-kpi-icon.is-orange {
+  color: #FF5A1F;
+}
+
+.buyers-kpi-icon.is-amber {
+  color: #F59E0B;
+}
+
+.buyers-kpi-card strong {
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.1;
+}
+
+.buyers-kpi-card small {
+  font-size: 0.72rem;
+  color: var(--text-tertiary);
+}
+
+.buyers-directory-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.buyers-directory-header {
+  padding: 20px 22px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.buyers-directory-header h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.buyers-directory-header p {
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.buyers-dir-refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.buyers-dir-refresh-btn:hover:not(:disabled) {
+  border-color: var(--border-strong);
+}
+
+.buyers-dir-refresh-btn svg.is-spinning {
+  animation: buyersSpin 0.9s linear infinite;
+}
+
+.buyers-directory-toolbar {
+  padding: 14px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border-subtle);
+  background-color: var(--bg-canvas);
+}
+
+.buyers-directory-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.buyers-dir-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.buyers-dir-tab:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.buyers-dir-tab.is-active {
+  background-color: #FFF7ED;
+  border-color: #FED7AA;
+  color: #FF5A1F;
+}
+
+.buyers-dir-tab-count {
+  padding: 1px 7px;
+  border-radius: var(--radius-full);
+  background-color: var(--bg-surface-muted);
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.buyers-dir-tab.is-active .buyers-dir-tab-count {
+  background-color: #FFEDD5;
+  color: #FF5A1F;
+}
+
+.buyers-directory-search {
+  position: relative;
+  width: min(320px, 100%);
+}
+
+.buyers-dir-search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-tertiary);
+  pointer-events: none;
+}
+
+.buyers-dir-search-input {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px 0 36px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  outline: none;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.buyers-dir-search-input:focus {
+  border-color: #FF5A1F;
+  box-shadow: 0 0 0 3px rgba(255, 90, 31, 0.14);
+}
+
+@keyframes buyersSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 1080px) {
+  .buyers-mgmt-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .buyers-mgmt-kpis {
+    grid-template-columns: 1fr;
+  }
+}

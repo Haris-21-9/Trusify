@@ -1,0 +1,302 @@
+.ai-forecast-panel {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.section-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.section-title-group {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.section-icon-pill {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.section-icon-pill.is-orange {
+  background-color: var(--brand-orange-soft);
+  color: var(--brand-orange);
+}
+
+.section-heading {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.section-subheading {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.ai-model-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.forecast-cards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.forecast-item-card {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  background-color: var(--bg-canvas);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.forecast-item-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card);
+  background-color: var(--surface-card);
+}
+
+.forecast-item-card.tone-critical {
+  border-left: 3px solid var(--status-rose);
+}
+
+.forecast-item-card.tone-high {
+  border-left: 3px solid var(--brand-orange);
+}
+
+.forecast-item-card.tone-healthy {
+  border-left: 3px solid var(--status-emerald);
+}
+
+.forecast-top-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.forecast-product-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.forecast-badges-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 5px;
+}
+
+.forecast-sku {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+.forecast-demand-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+}
+
+.forecast-demand-badge.tone-critical {
+  background-color: var(--status-rose-soft);
+  color: var(--status-rose-ink);
+  border: 1px solid var(--status-rose-border);
+}
+
+.forecast-demand-badge.tone-high {
+  background-color: var(--brand-orange-soft);
+  color: var(--brand-orange);
+  border: 1px solid var(--brand-orange-border);
+}
+
+.forecast-demand-badge.tone-healthy {
+  background-color: var(--status-emerald-soft);
+  color: var(--status-emerald-ink);
+  border: 1px solid var(--status-emerald-border);
+}
+
+.forecast-product-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+
+.forecast-headline {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.forecast-svg-bars {
+  flex-shrink: 0;
+}
+
+.forecast-svg-bars .bar-base {
+  fill: #CBD5E1;
+}
+
+.forecast-svg-bars.tone-critical .bar-peak {
+  fill: var(--status-rose);
+}
+
+.forecast-svg-bars.tone-high .bar-peak {
+  fill: var(--brand-orange);
+}
+
+.forecast-svg-bars.tone-healthy .bar-peak {
+  fill: var(--status-emerald);
+}
+
+.forecast-metrics-strip {
+  display: grid;
+  grid-template-columns: repeat(3, auto) 1fr;
+  align-items: center;
+  gap: 16px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.forecast-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.stat-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.stat-value {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.stat-value.is-urgent {
+  color: var(--status-rose);
+}
+
+.stat-value.is-safe {
+  color: var(--status-emerald-ink);
+}
+
+.forecast-cta-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.runway-progress {
+  width: 68px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  border: none;
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: var(--border-subtle);
+}
+
+.runway-progress::-webkit-progress-bar {
+  background-color: var(--border-subtle);
+  border-radius: var(--radius-pill);
+}
+
+.runway-progress.tone-critical::-webkit-progress-value {
+  background-color: var(--status-rose);
+  border-radius: var(--radius-pill);
+}
+
+.runway-progress.tone-high::-webkit-progress-value {
+  background-color: var(--brand-orange);
+  border-radius: var(--radius-pill);
+}
+
+.runway-progress.tone-healthy::-webkit-progress-value {
+  background-color: var(--status-emerald);
+  border-radius: var(--radius-pill);
+}
+
+.restock-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--brand-orange-border);
+  background-color: var(--brand-orange-soft);
+  color: var(--brand-orange);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all var(--transition-fast);
+}
+
+.restock-action-btn:hover {
+  background-color: var(--brand-orange);
+  border-color: var(--brand-orange);
+  color: #FFFFFF;
+}
+
+.restock-action-btn.is-done {
+  background-color: var(--status-emerald-soft);
+  border-color: var(--status-emerald-border);
+  color: var(--status-emerald-ink);
+}
+
+@media (max-width: 720px) {
+  .forecast-metrics-strip {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .forecast-cta-wrap {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+  }
+}

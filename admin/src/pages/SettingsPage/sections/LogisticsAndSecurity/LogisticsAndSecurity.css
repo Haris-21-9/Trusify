@@ -1,0 +1,60 @@
+.logistics-couriers-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.logistics-couriers-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.courier-toggle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-canvas);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.courier-toggle-pill:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.courier-toggle-pill.is-active {
+  background-color: var(--brand-tint);
+  border-color: var(--brand-tint-border);
+  color: var(--brand-accent);
+}
+
+.courier-toggle-pill__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--border-strong);
+}
+
+.courier-toggle-pill.is-active .courier-toggle-pill__dot {
+  background-color: var(--status-success);
+}
+
+.logistics-security-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 760px) {
+  .logistics-security-grid {
+    grid-template-columns: 1fr;
+  }
+}

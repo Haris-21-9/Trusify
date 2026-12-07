@@ -1,0 +1,380 @@
+.commission-engine {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.commission-engine__kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.commission-engine__summary-card,
+.commission-engine__summary-action {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  animation: fadeUp 0.35s ease forwards;
+}
+
+.commission-engine__summary-card span {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.commission-engine__summary-card strong {
+  font-size: 1.32rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.commission-engine__accent {
+  color: var(--brand-accent) !important;
+}
+
+.commission-engine__settle-all-btn {
+  width: 100%;
+  height: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  border: none;
+  background-color: var(--brand-accent);
+  color: #FFFFFF;
+  font-size: 0.83rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(255, 90, 31, 0.24);
+  transition: background-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.commission-engine__settle-all-btn:hover:not(:disabled) {
+  background-color: var(--brand-accent-hover);
+  transform: translateY(-2px);
+}
+
+.commission-engine__settle-all-btn:disabled {
+  background-color: var(--status-success);
+  box-shadow: none;
+  cursor: default;
+}
+
+.commission-engine__card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  animation: fadeUp 0.45s ease forwards;
+}
+
+.commission-engine__card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.commission-engine__title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.commission-engine__icon {
+  color: var(--brand-accent);
+}
+
+.commission-engine__card-head h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.commission-engine__card-head p {
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.commission-engine__reset-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-canvas);
+  color: var(--text-secondary);
+  font-size: 0.77rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.commission-engine__reset-btn:hover {
+  color: var(--brand-accent);
+  border-color: var(--brand-tint-border);
+  background-color: var(--brand-tint);
+}
+
+.commission-engine__rates-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.rate-card {
+  padding: 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-canvas);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  opacity: 0;
+  animation: fadeUp 0.35s ease forwards;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.rate-card:hover {
+  border-color: var(--brand-tint-border);
+  box-shadow: var(--shadow-card);
+}
+
+.rate-card--delay-0 {
+  animation-delay: 20ms;
+}
+.rate-card--delay-1 {
+  animation-delay: 70ms;
+}
+.rate-card--delay-2 {
+  animation-delay: 120ms;
+}
+.rate-card--delay-3 {
+  animation-delay: 170ms;
+}
+.rate-card--delay-4 {
+  animation-delay: 220ms;
+}
+
+.rate-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.rate-card__category {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.rate-card__meta {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.rate-card__badge {
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background-color: var(--brand-tint);
+  border: 1px solid var(--brand-tint-border);
+  color: var(--brand-accent);
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.rate-card__controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rate-card__stepper {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.rate-card__stepper:hover {
+  border-color: var(--brand-accent);
+  color: var(--brand-accent);
+}
+
+.rate-card__slider {
+  flex: 1;
+  accent-color: var(--brand-accent);
+  cursor: pointer;
+}
+
+.rate-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-subtle);
+  font-size: 0.74rem;
+}
+
+.rate-card__footer span {
+  display: block;
+  color: var(--text-secondary);
+}
+
+.rate-card__footer strong {
+  color: var(--text-primary);
+  font-size: 0.84rem;
+}
+
+.rate-card__earned {
+  text-align: right;
+}
+
+.rate-card__earned strong {
+  color: var(--brand-accent);
+}
+
+.commission-engine__table-wrap {
+  overflow-x: auto;
+}
+
+.payout-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 860px;
+}
+
+.payout-table th {
+  text-align: left;
+  padding: 11px 12px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-tertiary);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.payout-table td {
+  padding: 13px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.82rem;
+  vertical-align: middle;
+}
+
+.payout-table__sub {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.payout-table__rate {
+  font-weight: 700;
+}
+
+.payout-table__deducted {
+  font-weight: 700;
+  color: var(--brand-accent);
+}
+
+.payout-table__net {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.payout-pill {
+  display: inline-flex;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.payout-pill--pending {
+  background-color: var(--status-warning-bg);
+  color: var(--status-warning-text);
+}
+
+.payout-pill--paid {
+  background-color: var(--status-success-bg);
+  color: var(--status-success-text);
+}
+
+.payout-pill--on-hold {
+  background-color: var(--status-danger-bg);
+  color: var(--status-danger-text);
+}
+
+.payout-release-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--brand-tint-border);
+  background-color: var(--brand-tint);
+  color: var(--brand-accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.payout-release-btn:hover {
+  background-color: var(--brand-accent);
+  color: #FFFFFF;
+}
+
+.payout-done-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--status-success-text);
+}
+
+.payout-hold-label {
+  font-size: 0.74rem;
+  color: var(--text-tertiary);
+}
+
+@media (max-width: 1120px) {
+  .commission-engine__kpi-strip,
+  .commission-engine__rates-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .commission-engine__kpi-strip,
+  .commission-engine__rates-grid {
+    grid-template-columns: 1fr;
+  }
+}

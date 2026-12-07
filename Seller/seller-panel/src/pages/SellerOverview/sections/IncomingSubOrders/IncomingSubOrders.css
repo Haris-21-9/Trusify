@@ -1,0 +1,221 @@
+.incoming-orders-panel {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.view-pipeline-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.view-pipeline-btn:hover {
+  border-color: var(--brand-orange-border);
+  background-color: var(--brand-orange-soft);
+  color: var(--brand-orange);
+}
+
+.suborders-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.suborders-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 780px;
+}
+
+.suborders-table th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.suborders-table th.align-right,
+.suborders-table td.align-right {
+  text-align: right;
+}
+
+.suborders-table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: middle;
+}
+
+.suborders-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.order-row {
+  transition: background-color var(--transition-fast);
+}
+
+.order-row:hover {
+  background-color: var(--bg-canvas);
+}
+
+.order-id-cell,
+.customer-cell,
+.items-cell,
+.payout-cell,
+.status-sla-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.suborder-code {
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.master-code {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.customer-name-strong {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.customer-dest {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.item-summary-line {
+  font-size: 12.5px;
+  color: var(--text-primary);
+}
+
+.item-summary-line strong {
+  color: var(--brand-orange);
+}
+
+.net-amount {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--status-emerald-ink);
+}
+
+.fee-deducted {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.order-status-pill {
+  display: inline-flex;
+  width: fit-content;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.order-status-pill.is-pending {
+  background-color: var(--status-amber-soft);
+  border: 1px solid var(--status-amber-border);
+  color: var(--status-amber-ink);
+}
+
+.order-status-pill.is-packed {
+  background-color: var(--status-blue-soft);
+  border: 1px solid var(--status-blue-border);
+  color: var(--status-blue-ink);
+}
+
+.sla-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.order-actions-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.btn-mark-packed {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--surface-card);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.btn-mark-packed:hover {
+  border-color: var(--status-amber);
+  background-color: var(--status-amber-soft);
+  color: var(--status-amber-ink);
+}
+
+.btn-dispatch-courier {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: none;
+  background-color: var(--brand-orange);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.btn-dispatch-courier:hover {
+  background-color: var(--brand-orange-hover);
+  transform: translateY(-1px);
+}
+
+.empty-queue-box {
+  padding: 28px;
+  border-radius: var(--radius-md);
+  background-color: var(--status-emerald-soft);
+  border: 1px solid var(--status-emerald-border);
+  color: var(--status-emerald-ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+}

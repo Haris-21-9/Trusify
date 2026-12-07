@@ -1,0 +1,342 @@
+/* Trusify Unified Login Portal Design Tokens & Animations */
+:root {
+  --bg-canvas: #F8FAFC;
+  --bg-surface: #FFFFFF;
+  --bg-surface-muted: #F1F5F9;
+  --bg-dark: #0F172A;
+
+  --text-primary: #0F172A;
+  --text-secondary: #334155;
+  --text-muted: #64748B;
+  --text-inverse: #FFFFFF;
+
+  --brand-orange: #FF5A1F;
+  --brand-orange-hover: #E54810;
+  --brand-orange-soft: #FFF3ED;
+
+  --trust-emerald: #10B981;
+  --trust-emerald-dark: #059669;
+  --trust-emerald-soft: #ECFDF5;
+
+  --accent-amber: #F59E0B;
+  --accent-indigo: #4F46E5;
+  --danger: #EF4444;
+
+  --border-subtle: #E2E8F0;
+  --border-strong: #CBD5E1;
+
+  /* Auth Surface Tokens (Light & Dark Mode Support) */
+  --auth-light-canvas: #F8FAFC;
+  --auth-light-card: #FFFFFF;
+  --auth-light-border: #E2E8F0;
+  --auth-dark-canvas: #0B1120;
+  --auth-dark-card: #111827;
+  --auth-dark-border: #1E293B;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-pill: 9999px;
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+.login-app-shell {
+  min-height: 100vh;
+  position: relative;
+}
+
+/* Global Toast Notification */
+.login-toast {
+  position: fixed;
+  top: 22px;
+  right: 24px;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background-color: var(--bg-dark);
+  color: var(--text-inverse);
+  padding: 12px 18px;
+  border-radius: var(--radius-md);
+  box-shadow: 0 20px 44px rgba(15, 23, 42, 0.24);
+  border-left: 4px solid var(--trust-emerald);
+  font-size: 0.875rem;
+  font-weight: 500;
+  animation: toastSlideIn 0.32s var(--ease-smooth) forwards;
+}
+
+.login-toast__icon {
+  color: var(--trust-emerald);
+  flex-shrink: 0;
+}
+
+.login-toast__close {
+  color: #94A3B8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.login-toast__close:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: var(--text-inverse);
+}
+
+/* Authenticated Terminal Gateway Card */
+.terminal-gateway {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: radial-gradient(circle at top right, rgba(255, 90, 31, 0.12), transparent 45%),
+    radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.12), transparent 45%),
+    var(--bg-canvas);
+}
+
+.terminal-gateway[data-auth-theme='dark'] {
+  background: radial-gradient(circle at top right, rgba(255, 90, 31, 0.18), transparent 45%),
+    radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.15), transparent 45%),
+    #0B1120;
+  color: #F8FAFC;
+}
+
+.terminal-gateway__card {
+  width: 100%;
+  max-width: 560px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 24px;
+  padding: 36px;
+  box-shadow: 0 24px 52px rgba(15, 23, 42, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  animation: fadeUp 0.4s var(--ease-smooth);
+}
+
+.terminal-gateway[data-auth-theme='dark'] .terminal-gateway__card {
+  background-color: #111827;
+  border-color: #1E293B;
+  box-shadow: 0 24px 56px rgba(2, 6, 23, 0.6);
+}
+
+.terminal-gateway__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.terminal-gateway__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background-color: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.34);
+  color: #10B981;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.terminal-gateway__role-pill {
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background-color: rgba(255, 90, 31, 0.14);
+  color: #FF5A1F;
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.terminal-gateway__title {
+  font-size: 1.65rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.terminal-gateway__subtitle {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.terminal-gateway[data-auth-theme='dark'] .terminal-gateway__subtitle {
+  color: #94A3B8;
+}
+
+.terminal-gateway__meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 14px;
+  background-color: var(--bg-surface-muted);
+  border: 1px solid var(--border-subtle);
+}
+
+.terminal-gateway[data-auth-theme='dark'] .terminal-gateway__meta {
+  background-color: #0F172A;
+  border-color: #1E293B;
+}
+
+.terminal-gateway__meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.terminal-gateway__meta-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.terminal-gateway__meta-value {
+  font-size: 0.88rem;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.terminal-gateway__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.terminal-gateway__primary-btn {
+  height: 48px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #FF5A1F 0%, #FF743F 100%);
+  color: #FFFFFF;
+  font-size: 0.94rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  box-shadow: 0 12px 26px rgba(255, 90, 31, 0.3);
+  transition: transform 0.18s var(--ease-smooth), box-shadow 0.2s ease;
+}
+
+.terminal-gateway__primary-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 16px 32px rgba(255, 90, 31, 0.42);
+}
+
+.terminal-gateway__secondary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.terminal-gateway__secondary-btn {
+  flex: 1;
+  height: 42px;
+  border-radius: 11px;
+  border: 1px solid var(--border-strong);
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.terminal-gateway[data-auth-theme='dark'] .terminal-gateway__secondary-btn {
+  border-color: #334155;
+  color: #E2E8F0;
+}
+
+.terminal-gateway__secondary-btn:hover {
+  border-color: var(--brand-orange);
+  color: var(--brand-orange);
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (max-width: 560px) {
+  .terminal-gateway__card {
+    padding: 24px 20px;
+  }
+
+  .terminal-gateway__meta {
+    grid-template-columns: 1fr;
+  }
+}

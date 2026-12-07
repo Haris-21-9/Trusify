@@ -1,0 +1,50 @@
+/* Main CSS file for Trusify */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Roboto', sans-serif;
+  background-color: #f5f5f5;
+  color: #212121;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* Utility classes */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.btn-primary {
+  background-color: #f85606;
+  color: white;
+}
+
+.btn-primary:hover {
+  background-color: #e64505;
+}
+
+.btn-secondary {
+  background-color: #1a9cb7;
+  color: white;
+}
+
+.btn-secondary:hover {
+  background-color: #148398;
+}

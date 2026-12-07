@@ -1,0 +1,305 @@
+.seller-notif-wrapper {
+  position: relative;
+}
+
+.seller-notif-btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--surface-card);
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 160ms ease;
+}
+
+.seller-notif-btn:hover,
+.seller-notif-btn.is-open {
+  border-color: var(--brand-orange-border);
+  background-color: var(--brand-orange-soft);
+  color: var(--brand-orange);
+}
+
+.seller-notif-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9999px;
+  background-color: var(--brand-orange);
+  color: #FFFFFF;
+  font-size: 10.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--bg-canvas);
+}
+
+.seller-notif-drawer {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 360px;
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  box-shadow: var(--shadow-modal);
+  overflow: hidden;
+  z-index: 320;
+  animation: modalPop 0.18s ease both;
+}
+
+.seller-notif-drawer__head {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  background-color: var(--bg-canvas);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.seller-notif-drawer__title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.seller-notif-drawer__title svg {
+  color: var(--brand-orange);
+}
+
+.seller-notif-drawer__pill {
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background-color: var(--brand-orange-soft);
+  border: 1px solid var(--brand-orange-border);
+  color: var(--brand-orange);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.seller-notif-drawer__mark-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--surface-card);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.seller-notif-drawer__mark-all:hover:not(:disabled) {
+  border-color: var(--brand-orange-border);
+  background-color: var(--brand-orange-soft);
+  color: var(--brand-orange);
+}
+
+.seller-notif-drawer__mark-all:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.seller-notif-drawer__list {
+  display: flex;
+  flex-direction: column;
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.seller-notif-drawer__empty {
+  padding: 30px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+}
+
+.seller-notif-drawer__empty svg {
+  color: var(--status-emerald);
+}
+
+.seller-notif-drawer__empty strong {
+  color: var(--text-primary);
+  font-size: 13.5px;
+}
+
+.seller-notif-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  background-color: var(--surface-card);
+  transition: background-color 150ms ease;
+}
+
+.seller-notif-item:last-child {
+  border-bottom: none;
+}
+
+.seller-notif-item.is-unread {
+  background-color: var(--brand-orange-soft);
+}
+
+.seller-notif-item:hover {
+  background-color: var(--surface-subtle);
+}
+
+.seller-notif-item__icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.seller-notif-item__icon.is-accent {
+  background-color: var(--brand-orange-soft);
+  color: var(--brand-orange);
+}
+
+.seller-notif-item__icon.is-success {
+  background-color: var(--status-emerald-soft);
+  color: var(--status-emerald);
+}
+
+.seller-notif-item__icon.is-danger {
+  background-color: var(--status-rose-soft);
+  color: var(--status-rose);
+}
+
+.seller-notif-item__icon.is-neutral {
+  background-color: var(--surface-subtle);
+  color: var(--text-secondary);
+}
+
+.seller-notif-item__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.seller-notif-item__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.seller-notif-item__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--brand-orange);
+}
+
+.seller-notif-item__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--brand-orange);
+  display: inline-block;
+}
+
+.seller-notif-item__time {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.seller-notif-item__title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.seller-notif-item__msg {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.seller-notif-item__inspect {
+  align-self: flex-start;
+  margin-top: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--brand-orange-border);
+  background-color: var(--brand-orange-soft);
+  color: var(--brand-orange);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.seller-notif-item__inspect:hover {
+  background-color: var(--brand-orange);
+  border-color: var(--brand-orange);
+  color: #FFFFFF;
+}
+
+.seller-notif-drawer__foot {
+  padding: 10px 12px;
+  border-top: 1px solid var(--border-subtle);
+  background-color: var(--bg-canvas);
+}
+
+.seller-notif-drawer__view-all {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--brand-orange-border);
+  background-color: var(--brand-orange-soft);
+  color: var(--brand-orange);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.seller-notif-drawer__view-all:hover {
+  background-color: var(--brand-orange);
+  border-color: var(--brand-orange);
+  color: #FFFFFF;
+}
+
+@media (max-width: 580px) {
+  .seller-notif-drawer {
+    width: 300px;
+    right: -46px;
+  }
+}

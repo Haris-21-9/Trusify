@@ -1,0 +1,124 @@
+.tcs-pickup-card {
+  background-color: var(--bg-surface, #FFFFFF);
+  border: 1px solid var(--border-subtle, #E2E8F0);
+  border-radius: var(--radius-lg, 12px);
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tcs-pickup-card__title-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.tcs-pickup-card__icon {
+  color: #FF5A1F;
+}
+
+.tcs-pickup-card__head h3 {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--text-primary, #0F172A);
+}
+
+.tcs-pickup-card__head p {
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+  color: var(--text-secondary, #475569);
+}
+
+.tcs-cc-active-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background-color: #ECFDF5;
+  color: #047857;
+  border: 1px solid #A7F3D0;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.tcs-pickup-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.tcs-pickup-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tcs-pickup-field--full {
+  grid-column: 1 / -1;
+}
+
+.tcs-pickup-field span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-secondary, #475569);
+}
+
+.tcs-pickup-field input,
+.tcs-pickup-field select {
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle, #E2E8F0);
+  background-color: var(--bg-canvas, #F8FAFC);
+  color: var(--text-primary, #0F172A);
+  font-size: 0.82rem;
+}
+
+.tcs-pickup-card__footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.tcs-pickup-submit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 9px;
+  border: none;
+  background-color: #FF5A1F;
+  color: #FFFFFF;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tcs-pickup-submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.tcs-pickup-spin {
+  animation: tcsPickupSpin 0.9s linear infinite;
+}
+
+@keyframes tcsPickupSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 720px) {
+  .tcs-pickup-grid {
+    grid-template-columns: 1fr;
+  }
+}

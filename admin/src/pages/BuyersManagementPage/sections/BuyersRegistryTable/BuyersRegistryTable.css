@@ -1,0 +1,266 @@
+.buyers-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.buyers-table {
+  width: 100%;
+  min-width: 980px;
+  border-collapse: collapse;
+}
+
+.buyers-table th {
+  padding: 12px 16px;
+  text-align: left;
+  font-size: 0.71rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+  background-color: var(--bg-canvas);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.buyers-table td {
+  padding: 14px 16px;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.82rem;
+  color: var(--text-primary);
+}
+
+.buyers-table__row {
+  transition: background-color var(--transition-fast);
+}
+
+.buyers-table__row:hover {
+  background-color: var(--bg-canvas);
+}
+
+.buyers-table__row:last-child td {
+  border-bottom: none;
+}
+
+.buyers-table__empty {
+  padding: 48px 16px;
+  text-align: center;
+  color: var(--text-tertiary);
+}
+
+.buyers-table__empty svg {
+  display: block;
+  margin: 0 auto 8px;
+}
+
+.buyer-id-cell {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.buyer-id-cell__avatar {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #0F172A 0%, #334155 100%);
+  color: #FFFFFF;
+  font-size: 0.76rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.buyer-id-cell__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.buyer-id-cell__name {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.buyer-id-cell__date {
+  font-size: 0.72rem;
+  color: var(--text-tertiary);
+}
+
+.buyer-contact-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.buyer-contact-cell__email {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.buyer-contact-cell__wa {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.buyer-contact-cell__wa svg {
+  color: #10B981;
+}
+
+.buyer-verify-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.buyer-verify-pill--verified {
+  background-color: var(--status-success-bg);
+  color: var(--status-success-text);
+  border: 1px solid #A7F3D0;
+}
+
+.buyer-verify-pill--unverified {
+  background-color: var(--status-warning-bg);
+  color: var(--status-warning-text);
+  border: 1px solid #FDE68A;
+}
+
+.buyer-orders-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.buyer-orders-cell strong {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.buyer-orders-cell span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.buyer-spend {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.buyer-returns-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+  background-color: var(--bg-surface-muted);
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.buyer-returns-pill.is-flagged {
+  background-color: var(--status-danger-bg);
+  color: var(--status-danger-text);
+}
+
+.buyer-rating-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8rem;
+}
+
+.buyer-rating-star {
+  color: #F59E0B;
+}
+
+.buyer-rating-cell strong {
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.buyer-rating-cell span {
+  font-size: 0.72rem;
+  color: var(--text-tertiary);
+}
+
+.buyer-rating-empty {
+  font-size: 0.75rem;
+  color: var(--text-tertiary);
+}
+
+.buyer-inspect-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  background-color: #FFF7ED;
+  border: 1px solid #FED7AA;
+  color: #FF5A1F;
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.buyer-inspect-btn:hover {
+  background-color: #FFEDD5;
+  transform: translateX(1px);
+}
+
+.buyer-actions-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.buyer-delete-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  background-color: var(--status-danger-bg, #fef2f2);
+  color: var(--status-danger-text, #dc2626);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.buyer-delete-btn:hover {
+  background-color: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+}
+
+.buyer-visit-tag {
+  font-weight: 700;
+}
+
+.buyer-visit-tag.is-first {
+  color: #2563eb;
+}
+
+.buyer-visit-tag.is-repeat {
+  color: #059669;
+}

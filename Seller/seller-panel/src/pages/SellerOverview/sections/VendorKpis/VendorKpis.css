@@ -1,0 +1,21 @@
+.vendor-kpis-section {
+  width: 100%;
+}
+
+.vendor-kpis-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+@media (max-width: 1220px) {
+  .vendor-kpis-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .vendor-kpis-grid {
+    grid-template-columns: 1fr;
+  }
+}

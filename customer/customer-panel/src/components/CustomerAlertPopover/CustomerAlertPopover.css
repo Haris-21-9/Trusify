@@ -1,0 +1,227 @@
+.customer-alert-wrap {
+  position: relative;
+}
+
+.customer-alert-btn.is-open {
+  background-color: #FFF7ED;
+  color: #FF5A1F;
+  border: 1px solid #FED7AA;
+}
+
+.customer-alert-popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 345px;
+  background-color: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.14);
+  overflow: hidden;
+  z-index: 980;
+  animation: fadeUp 0.18s ease forwards;
+}
+
+.customer-alert-popover__head {
+  padding: 13px 16px;
+  border-bottom: 1px solid #E2E8F0;
+  background-color: #F8FAFC;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.customer-alert-popover__title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #0F172A;
+}
+
+.customer-alert-popover__title svg {
+  color: #FF5A1F;
+}
+
+.customer-alert-popover__pill {
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background-color: #FFF7ED;
+  border: 1px solid #FED7AA;
+  color: #FF5A1F;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.customer-alert-popover__mark-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  border: 1px solid #E2E8F0;
+  background-color: #FFFFFF;
+  color: #64748B;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.customer-alert-popover__mark-all:hover:not(:disabled) {
+  border-color: #FED7AA;
+  background-color: #FFF7ED;
+  color: #FF5A1F;
+}
+
+.customer-alert-popover__mark-all:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.customer-alert-popover__list {
+  display: flex;
+  flex-direction: column;
+  max-height: 330px;
+  overflow-y: auto;
+}
+
+.customer-alert-popover__empty {
+  padding: 28px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  color: #64748B;
+  font-size: 0.8rem;
+}
+
+.customer-alert-popover__empty svg {
+  color: #10B981;
+}
+
+.customer-alert-popover__empty strong {
+  color: #0F172A;
+  font-size: 0.86rem;
+}
+
+.customer-alert-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px 16px;
+  border-bottom: 1px solid #E2E8F0;
+  background-color: #FFFFFF;
+}
+
+.customer-alert-item:last-child {
+  border-bottom: none;
+}
+
+.customer-alert-item.is-unread {
+  background-color: #FFFBF8;
+}
+
+.customer-alert-item__icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.customer-alert-item__icon.is-success {
+  background-color: #ECFDF5;
+  color: #10B981;
+}
+
+.customer-alert-item__icon.is-accent {
+  background-color: #FFF7ED;
+  color: #FF5A1F;
+}
+
+.customer-alert-item__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.customer-alert-item__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.customer-alert-item__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #FF5A1F;
+}
+
+.customer-alert-item__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #FF5A1F;
+  display: inline-block;
+}
+
+.customer-alert-item__time {
+  font-size: 0.69rem;
+  color: #94A3B8;
+}
+
+.customer-alert-item__title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #0F172A;
+}
+
+.customer-alert-item__msg {
+  margin: 0;
+  font-size: 0.76rem;
+  color: #64748B;
+  line-height: 1.4;
+}
+
+.customer-alert-item__inspect {
+  align-self: flex-start;
+  margin-top: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 7px;
+  border: 1px solid #FED7AA;
+  background-color: #FFF7ED;
+  color: #FF5A1F;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.customer-alert-item__inspect:hover {
+  background-color: #FF5A1F;
+  border-color: #FF5A1F;
+  color: #FFFFFF;
+}
+
+@media (max-width: 580px) {
+  .customer-alert-popover {
+    width: 295px;
+    right: -60px;
+  }
+}

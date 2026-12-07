@@ -1,0 +1,18 @@
+.main-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.main-dashboard__analytics-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+@media (max-width: 1180px) {
+  .main-dashboard__analytics-grid {
+    grid-template-columns: 1fr;
+  }
+}

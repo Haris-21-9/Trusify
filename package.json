@@ -1,0 +1,22 @@
+{
+  "name": "trusify-ecosystem",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Root orchestrator for Trusify Multi-Vendor E-Commerce Ecosystem (Backend + Customer + Admin + Seller)",
+  "scripts": {
+    "dev": "concurrently -n BACKEND,CUSTOMER,ADMIN,SELLER,LOGIN -c cyan,green,magenta,yellow,blue \"npm run dev:backend\" \"npm run dev:customer\" \"npm run dev:admin\" \"npm run dev:seller\" \"npm run dev:login\"",
+    "dev:backend": "node scripts/dev-with-backend.mjs --backend-only",
+    "dev:customer": "npm --prefix customer/customer-panel run dev:only",
+    "dev:admin": "npm --prefix admin run dev:only",
+    "dev:seller": "npm --prefix Seller/seller-panel run dev:only",
+    "dev:login": "npm --prefix Login run dev:only",
+    "seed": "node backend/seed.js",
+    "seed:live": "npm --prefix backend run seed:live",
+    "seed:clear": "npm --prefix backend run seed:clear",
+    "test:e2e": "npm --prefix backend run test:e2e",
+    "install:all": "npm install && npm --prefix backend install && npm --prefix admin install && npm --prefix customer/customer-panel install && npm --prefix Seller/seller-panel install && npm --prefix Login install"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

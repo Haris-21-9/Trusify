@@ -1,0 +1,18 @@
+.seller-overview-page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.overview-intelligence-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 1140px) {
+  .overview-intelligence-grid {
+    grid-template-columns: 1fr;
+  }
+}

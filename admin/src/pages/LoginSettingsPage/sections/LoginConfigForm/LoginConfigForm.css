@@ -1,0 +1,231 @@
+.login-config-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.login-config-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.login-config-card__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.login-config-card__icon {
+  color: var(--brand-accent);
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.login-config-card__head h3 {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.login-config-card__head p {
+  margin: 3px 0 0;
+  font-size: 0.77rem;
+  color: var(--text-secondary);
+}
+
+.login-config-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.login-config-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.login-config-field > span,
+.login-config-field__row-head > span {
+  font-size: 0.77rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.login-config-field__label-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.login-config-field__row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.login-config-field input,
+.login-config-field select,
+.login-config-field textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-size: 0.83rem;
+  font-family: inherit;
+  outline: none;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.login-config-field textarea {
+  resize: vertical;
+  min-height: 62px;
+}
+
+.login-config-field input:focus,
+.login-config-field select:focus,
+.login-config-field textarea:focus {
+  border-color: var(--brand-accent);
+  box-shadow: 0 0 0 3px rgba(255, 90, 31, 0.12);
+}
+
+.login-config-upload-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.login-config-upload-row input[type='url'] {
+  flex: 1;
+  min-width: 0;
+}
+
+.login-config-file-hidden {
+  display: none;
+}
+
+.login-config-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--brand-tint-border);
+  background-color: var(--brand-tint);
+  color: var(--brand-accent);
+  font-size: 0.79rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.login-config-upload-btn:hover {
+  background-color: var(--brand-accent);
+  color: #FFFFFF;
+}
+
+.login-config-clear-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--brand-accent);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.login-config-clear-btn:hover {
+  text-decoration: underline;
+}
+
+.login-config-hint {
+  font-size: 0.72rem;
+  color: var(--text-tertiary);
+}
+
+/* Toggles */
+.login-config-toggle-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.login-config-toggle-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.login-config-toggle-label {
+  font-size: 0.77rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.login-config-pills {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.login-config-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-canvas);
+  color: var(--text-secondary);
+  font-size: 0.79rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.login-config-pill:hover {
+  border-color: var(--brand-tint-border);
+  color: var(--text-primary);
+}
+
+.login-config-pill.is-active {
+  border-color: var(--brand-tint-border);
+  background-color: var(--brand-tint);
+  color: var(--brand-accent);
+  font-weight: 700;
+}
+
+.login-config-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.login-config-swatch--slate {
+  background-color: #0F172A;
+}
+
+.login-config-swatch--orange {
+  background-color: #FF5A1F;
+}
+
+@media (max-width: 640px) {
+  .login-config-pills {
+    grid-template-columns: 1fr;
+  }
+}

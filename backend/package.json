@@ -1,0 +1,27 @@
+{
+  "name": "trusify-backend",
+  "version": "1.0.0",
+  "description": "Trusify Multi-Vendor E-Commerce Unified Node.js + Express + MongoDB Backend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "seed": "node seed.js",
+    "seed:live": "node seeds/seedTrusifyLive.js",
+    "seed:sellers": "node seeds/seedAllSellersDummyData.js",
+    "seed:clear": "node seeds/seedTrusifyLive.js --clear",
+    "test:e2e": "node tests/testAllTerminals.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.9.5",
+    "nodemailer": "^10.6.4",
+    "qrcode": "^1.5.4",
+    "qrcode-terminal": "^0.12.0",
+    "whatsapp-web.js": "^1.34.8"
+  }
+}

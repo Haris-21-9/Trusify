@@ -1,0 +1,20 @@
+.auth-editorial-shell {
+  height: 100dvh;
+  max-height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: stretch;
+  background-color: #FFFFFF;
+}
+
+@media (max-width: 768px) {
+  .auth-editorial-shell {
+    height: auto;
+    max-height: none;
+    min-height: 100dvh;
+    overflow-y: auto;
+    grid-template-columns: 1fr;
+  }
+}

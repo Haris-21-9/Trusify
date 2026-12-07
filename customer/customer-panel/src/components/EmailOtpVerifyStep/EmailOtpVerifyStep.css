@@ -1,0 +1,280 @@
+.email-otp {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.email-otp__badge-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.email-otp__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  background-color: #ECFDF5;
+  border: 1px solid #A7F3D0;
+  color: #059669;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.email-otp__back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid #E2E8F0;
+  background-color: #F8FAFC;
+  color: #475569;
+  font-size: 0.76rem;
+  font-weight: 600;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.email-otp__back-btn:hover:not(:disabled) {
+  border-color: #CBD5E1;
+  color: #0F172A;
+}
+
+.email-otp__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.email-otp__title {
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #0F172A;
+  letter-spacing: -0.02em;
+}
+
+.email-otp__subtitle {
+  font-size: 0.82rem;
+  color: #64748B;
+  line-height: 1.45;
+}
+
+.email-otp__address {
+  color: #0F172A;
+  font-weight: 700;
+}
+
+.email-otp__dev-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  background-color: #F8FAFC;
+  border: 1px dashed #10B981;
+}
+
+.email-otp__dev-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  color: #475569;
+}
+
+.email-otp__dev-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.84rem;
+  color: #059669;
+  letter-spacing: 0.08em;
+}
+
+.email-otp__dev-fill-btn {
+  padding: 3px 9px;
+  border-radius: 7px;
+  background-color: #ECFDF5;
+  border: 1px solid #A7F3D0;
+  color: #059669;
+  font-size: 0.72rem;
+  font-weight: 700;
+  transition: background-color 0.18s ease;
+}
+
+.email-otp__dev-fill-btn:hover:not(:disabled) {
+  background-color: #D1FAE5;
+}
+
+.email-otp__form {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.email-otp__boxes {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.email-otp__box {
+  height: 48px;
+  width: 100%;
+  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #0F172A;
+  background-color: #F8FAFC;
+  border: 1.5px solid #E2E8F0;
+  border-radius: 10px;
+  outline: none;
+  font-variant-numeric: tabular-nums;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.email-otp__box:focus {
+  border-color: #10B981;
+  background-color: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+}
+
+.email-otp__box.is-filled {
+  border-color: #10B981;
+  background-color: #FFFFFF;
+}
+
+.email-otp__box.is-error {
+  border-color: #EF4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
+}
+
+.email-otp__timer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.email-otp__expiry {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.77rem;
+  font-weight: 600;
+  color: #64748B;
+  font-variant-numeric: tabular-nums;
+}
+
+.email-otp__expiry.is-urgent {
+  color: #DC2626;
+}
+
+.email-otp__resend-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.77rem;
+  font-weight: 700;
+  color: #FF5A1F;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background-color: #FFF7ED;
+  border: 1px solid #FED7AA;
+  transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.email-otp__resend-btn:hover:not(:disabled) {
+  background-color: #FFEDD5;
+}
+
+.email-otp__resend-btn:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+
+.email-otp__alert {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.email-otp__alert--error {
+  background-color: #FEF2F2;
+  border: 1px solid #FECACA;
+  color: #B91C1C;
+}
+
+.email-otp__alert--success {
+  background-color: #ECFDF5;
+  border: 1px solid #A7F3D0;
+  color: #059669;
+}
+
+.email-otp__submit-btn {
+  height: 45px;
+  width: 100%;
+  border-radius: 10px;
+  color: #FFFFFF;
+  font-size: 0.9rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background-color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+}
+
+.email-otp__submit-btn--slate {
+  background-color: #0F172A;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
+}
+
+.email-otp__submit-btn--slate:hover:not(:disabled) {
+  background-color: #1E293B;
+  transform: translateY(-1px);
+}
+
+.email-otp__submit-btn--orange {
+  background-color: #FF5A1F;
+  box-shadow: 0 8px 20px rgba(255, 90, 31, 0.26);
+}
+
+.email-otp__submit-btn--orange:hover:not(:disabled) {
+  background-color: #E6480F;
+  transform: translateY(-1px);
+}
+
+.email-otp__submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.email-otp__spin {
+  animation: emailOtpSpin 0.85s linear infinite;
+}
+
+@keyframes emailOtpSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 480px) {
+  .email-otp__boxes {
+    gap: 6px;
+  }
+
+  .email-otp__box {
+    height: 44px;
+    font-size: 1.12rem;
+  }
+}
