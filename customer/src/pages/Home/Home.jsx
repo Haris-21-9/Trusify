@@ -26,6 +26,9 @@ export const Home = ({
   onBuyNow,
   onQuickView,
   onOpenTracking,
+  isCatalogLoading = false,
+  catalogError = '',
+  onRetryCatalog,
 }) => {
   const scrollToSection = (sectionId) => {
     const el = document.getElementById(sectionId);
@@ -80,6 +83,9 @@ export const Home = ({
           onAddToCart={onAddToCart}
           onBuyNow={onBuyNow}
           onQuickView={onQuickView}
+          isCatalogLoading={isCatalogLoading}
+          catalogError={catalogError}
+          onRetryCatalog={onRetryCatalog}
         />
 
         <AiTrustBanner reviews={reviews} onOpenTracking={onOpenTracking} />

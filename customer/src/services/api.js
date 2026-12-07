@@ -1,5 +1,5 @@
 const rawApiBase = (import.meta.env?.VITE_API_URL || '/api').trim().replace(/\/+$/, '');
-const API_BASE =
+export const API_BASE =
   rawApiBase === '/api' || rawApiBase.endsWith('/api')
     ? rawApiBase
     : `${rawApiBase}/api`;
@@ -38,8 +38,9 @@ const requestJson = async (path, options = {}) => {
         headers,
       });
 
+      const contentType = response.headers.get('content-type') || '';
+
       if (!response.ok) {
-        const contentType = response.headers.get('content-type') || '';
         const isProxyFailure =
           TRANSIENT_PROXY_STATUSES.has(response.status) &&
           !contentType.includes('application/json');
@@ -50,6 +51,12 @@ const requestJson = async (path, options = {}) => {
         const errorBody = await response.json().catch(() => ({}));
         throw new Error(
           errorBody.message || errorBody.error || `Request failed (${response.status})`
+        );
+      }
+
+      if (!contentType.includes('application/json')) {
+        throw new Error(
+          `Backend API returned non-JSON response for ${API_BASE}${path}. Check that VITE_API_URL points to your Trusify backend /api URL.`
         );
       }
 

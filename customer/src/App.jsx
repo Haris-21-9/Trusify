@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef, useEffect } from 'react';
+import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { CheckCircle2, X } from 'lucide-react';
 import {
   fetchCatalogData,
@@ -106,6 +106,8 @@ export const App = () => {
   const [isBuyerHubOpen, setIsBuyerHubOpen] = useState(false);
   const [buyerHubTab, setBuyerHubTab] = useState('orders');
   const [brandConfig, setBrandConfig] = useState(null);
+  const [isCatalogLoading, setIsCatalogLoading] = useState(true);
+  const [catalogError, setCatalogError] = useState('');
   const toastTimerRef = useRef(null);
 
   useEffect(() => {
@@ -184,36 +186,38 @@ export const App = () => {
     };
   }, []);
 
+  const hydrateFromBackend = useCallback(async () => {
+    const [catalogRes, reviewsRes, ordersRes] = await Promise.allSettled([
+      fetchCatalogData(),
+      fetchReviews(),
+      buyerToken ? fetchOrders() : Promise.resolve([]),
+    ]);
+
+    if (catalogRes.status === 'fulfilled' && catalogRes.value) {
+      if (Array.isArray(catalogRes.value.products)) {
+        setProducts(catalogRes.value.products);
+      }
+      if (Array.isArray(catalogRes.value.categories)) {
+        setServerCategories(catalogRes.value.categories);
+      }
+      setCatalogError('');
+    } else if (catalogRes.status === 'rejected') {
+      setCatalogError(
+        catalogRes.reason?.message || 'Unable to connect to Trusify backend API.'
+      );
+    }
+    setIsCatalogLoading(false);
+
+    if (reviewsRes.status === 'fulfilled' && Array.isArray(reviewsRes.value)) {
+      setPublicReviews(reviewsRes.value);
+    }
+
+    if (ordersRes.status === 'fulfilled' && Array.isArray(ordersRes.value)) {
+      setTrackingOrders(ordersRes.value);
+    }
+  }, [buyerToken]);
+
   useEffect(() => {
-    let active = true;
-
-    const hydrateFromBackend = async () => {
-      const [catalogRes, reviewsRes, ordersRes] = await Promise.allSettled([
-        fetchCatalogData(),
-        fetchReviews(),
-        buyerToken ? fetchOrders() : Promise.resolve([]),
-      ]);
-
-      if (!active) return;
-
-      if (catalogRes.status === 'fulfilled' && catalogRes.value) {
-        if (Array.isArray(catalogRes.value.products)) {
-          setProducts(catalogRes.value.products);
-        }
-        if (Array.isArray(catalogRes.value.categories)) {
-          setServerCategories(catalogRes.value.categories);
-        }
-      }
-
-      if (reviewsRes.status === 'fulfilled' && Array.isArray(reviewsRes.value)) {
-        setPublicReviews(reviewsRes.value);
-      }
-
-      if (ordersRes.status === 'fulfilled' && Array.isArray(ordersRes.value)) {
-        setTrackingOrders(ordersRes.value);
-      }
-    };
-
     hydrateFromBackend();
     const onFocusSync = () => hydrateFromBackend();
     const onVisibleSync = () => {
@@ -224,12 +228,11 @@ export const App = () => {
     const syncTimer = setInterval(hydrateFromBackend, 6000);
 
     return () => {
-      active = false;
       window.removeEventListener('focus', onFocusSync);
       document.removeEventListener('visibilitychange', onVisibleSync);
       clearInterval(syncTimer);
     };
-  }, [buyerToken]);
+  }, [hydrateFromBackend]);
 
   const showToast = (message) => {
     setToastMessage(message);
@@ -812,6 +815,9 @@ export const App = () => {
                 onBuyNow={handleBuyNow}
                 onQuickView={(product) => setQuickViewProduct(product)}
                 onOpenTracking={() => openTrackingModal()}
+                isCatalogLoading={isCatalogLoading}
+                catalogError={catalogError}
+                onRetryCatalog={hydrateFromBackend}
               />
             )}
           </main>

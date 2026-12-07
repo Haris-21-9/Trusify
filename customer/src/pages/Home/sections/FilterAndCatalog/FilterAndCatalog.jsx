@@ -54,6 +54,9 @@ export const FilterAndCatalog = ({
   onAddToCart,
   onBuyNow,
   onQuickView,
+  isCatalogLoading = false,
+  catalogError = '',
+  onRetryCatalog,
 }) => {
   const updateFilter = (key, value) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
@@ -335,6 +338,31 @@ export const FilterAndCatalog = ({
                   onQuickView={onQuickView}
                 />
               ))}
+            </div>
+          ) : isCatalogLoading && allProducts.length === 0 ? (
+            <div className="catalog-empty">
+              <div className="catalog-empty__icon">
+                <ShoppingBag size={32} />
+              </div>
+              <h3>Loading verified collection...</h3>
+              <p>Fetching live products from the Trusify marketplace API.</p>
+            </div>
+          ) : catalogError && allProducts.length === 0 ? (
+            <div className="catalog-empty">
+              <div className="catalog-empty__icon">
+                <SearchX size={32} />
+              </div>
+              <h3>Unable to load storefront catalog</h3>
+              <p>{catalogError}</p>
+              {onRetryCatalog && (
+                <button
+                  type="button"
+                  className="catalog-empty__btn"
+                  onClick={onRetryCatalog}
+                >
+                  Retry Connection
+                </button>
+              )}
             </div>
           ) : allProducts.length === 0 ? (
             <div className="catalog-empty">
