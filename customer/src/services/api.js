@@ -1,4 +1,12 @@
-const rawApiBase = (import.meta.env?.VITE_API_URL || '/api').trim().replace(/\/+$/, '');
+const PROD_BACKEND_API_URL = 'https://trusify-backend.vercel.app/api';
+const isLocalhostHost =
+  typeof window !== 'undefined' &&
+  ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname);
+const rawApiBase = (
+  import.meta.env?.VITE_API_URL || (isLocalhostHost ? '/api' : PROD_BACKEND_API_URL)
+)
+  .trim()
+  .replace(/\/+$/, '');
 export const API_BASE =
   rawApiBase === '/api' || rawApiBase.endsWith('/api')
     ? rawApiBase

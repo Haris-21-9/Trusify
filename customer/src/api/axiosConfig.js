@@ -1,7 +1,12 @@
 import axios from 'axios';
 
+const PROD_BACKEND_API_URL = 'https://trusify-backend.vercel.app/api';
+const isLocalhostHost =
+  typeof window !== 'undefined' &&
+  ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname);
 const rawApiBase = (
-  import.meta.env?.VITE_API_URL || 'http://localhost:5000/api'
+  import.meta.env?.VITE_API_URL ||
+  (isLocalhostHost ? 'http://localhost:5000/api' : PROD_BACKEND_API_URL)
 )
   .trim()
   .replace(/\/+$/, '');
