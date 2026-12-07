@@ -1,13 +1,21 @@
 {
-  "name": "trusify-seller-workspace",
-  "version": "1.0.0",
+  "name": "trusify-seller-panel",
   "private": true,
-  "description": "Seller terminal entrypoint for Trusify Seller Panel",
+  "version": "1.0.0",
+  "type": "module",
   "scripts": {
-    "dev": "npm --prefix seller-panel run dev",
-    "start": "npm --prefix seller-panel run dev",
-    "build": "npm --prefix seller-panel run build",
-    "preview": "npm --prefix seller-panel run preview",
-    "install:panel": "npm --prefix seller-panel install"
+    "dev": "node ../scripts/dev-with-backend.mjs .",
+    "dev:only": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.4.1",
+    "vite": "^6.3.5"
   }
 }
