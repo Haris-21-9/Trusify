@@ -6,26 +6,29 @@ const Product = require('../models/Product');
 
 const { DEFAULT_BRAND_SETTINGS, DEFAULT_LOGIN_HERO_IMAGE } = BrandSettings;
 
+const cleanTerminalOrigin = (val, fallback) =>
+  String(val || fallback).trim().replace(/\/+$/, '');
+
 const CONNECTED_TERMINALS = [
   {
     id: 'admin',
     name: 'Admin Command Center',
-    origin: 'http://localhost:3001',
+    origin: cleanTerminalOrigin(process.env.ADMIN_TERMINAL_URL, 'http://localhost:3001'),
   },
   {
     id: 'customer',
     name: 'Customer Storefront',
-    origin: 'http://localhost:3000',
+    origin: cleanTerminalOrigin(process.env.CUSTOMER_TERMINAL_URL, 'http://localhost:3000'),
   },
   {
     id: 'seller',
     name: 'Seller Portal',
-    origin: 'http://localhost:3002',
+    origin: cleanTerminalOrigin(process.env.SELLER_TERMINAL_URL, 'http://localhost:3002'),
   },
   {
     id: 'login',
     name: 'Login & Sign-Up Gateway',
-    origin: 'http://localhost:3003',
+    origin: cleanTerminalOrigin(process.env.LOGIN_TERMINAL_URL, 'http://localhost:3003'),
   },
 ];
 

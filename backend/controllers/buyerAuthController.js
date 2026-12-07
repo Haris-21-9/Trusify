@@ -248,7 +248,7 @@ const verifyWhatsAppOtp = async (req, res) => {
       routing: {
         terminal: 'customer',
         redirectPath: '/storefront',
-        origin: 'http://localhost:3000',
+        origin: (process.env.CUSTOMER_TERMINAL_URL || 'http://localhost:3000').trim().replace(/\/+$/, ''),
       },
     });
   } catch (error) {

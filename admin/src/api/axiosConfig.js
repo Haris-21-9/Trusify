@@ -1,4 +1,8 @@
-const API_BASE_URL = import.meta.env?.VITE_API_URL || '/api';
+const rawApiBase = (import.meta.env?.VITE_API_URL || '/api').trim().replace(/\/+$/, '');
+const API_BASE_URL =
+  rawApiBase === '/api' || rawApiBase.endsWith('/api')
+    ? rawApiBase
+    : `${rawApiBase}/api`;
 
 const buildHeaders = (customHeaders = {}) => {
   let token = '';

@@ -20,6 +20,17 @@ const tcsRoutes = require('./routes/tcsRoutes');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+const normalizeOrigin = (url) => String(url || '').trim().replace(/\/+$/, '');
+
+const envTerminalOrigins = [
+  process.env.CUSTOMER_TERMINAL_URL,
+  process.env.ADMIN_TERMINAL_URL,
+  process.env.SELLER_TERMINAL_URL,
+  process.env.LOGIN_TERMINAL_URL,
+]
+  .map(normalizeOrigin)
+  .filter(Boolean);
+
 const defaultOrigins = [
   'http://localhost:5173',
   'http://localhost:5174',
@@ -28,17 +39,28 @@ const defaultOrigins = [
   'http://localhost:3001',
   'http://localhost:3002',
   'http://localhost:3003',
+  ...envTerminalOrigins,
 ];
 
 const allowedOrigins = process.env.CORS_ORIGINS
-  ? process.env.CORS_ORIGINS.split(',').map((origin) => origin.trim()).filter(Boolean)
-  : defaultOrigins;
+  ? [
+      ...new Set([
+        ...process.env.CORS_ORIGINS.split(',').map(normalizeOrigin).filter(Boolean),
+        ...envTerminalOrigins,
+      ]),
+    ]
+  : [...new Set(defaultOrigins)];
+
+const isAllowedVercelOrigin = (origin) =>
+  process.env.ALLOW_VERCEL_ORIGINS !== 'false' &&
+  /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(String(origin || '').trim());
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow requests with no origin (Postman, curl, server-to-server) or listed terminals
-      if (!origin || allowedOrigins.includes(origin)) {
+      const cleanOrigin = normalizeOrigin(origin);
+      // Allow requests with no origin (Postman, curl, server-to-server), listed terminals, or Vercel deployments
+      if (!origin || allowedOrigins.includes(cleanOrigin) || isAllowedVercelOrigin(cleanOrigin)) {
         return callback(null, true);
       }
       return callback(new Error(`CORS blocked for origin: ${origin}`));
@@ -73,29 +95,39 @@ const attemptDatabaseConnect = () => {
   return dbConnectPromise;
 };
 
-// Wait for initial/on-demand MongoDB connection so transient drops recover without 503 gaps
+// Wait for initial/on-demand MongoDB connection so transient drops & serverless cold starts recover
 app.use('/api', async (req, res, next) => {
-  if (
-    req.path === '/health' ||
-    req.path === '/brand/config' ||
-    mongoose.connection.readyState === 1
-  ) {
+  if (mongoose.connection.readyState === 1) {
     return next();
   }
-  // Only block routes when startServer() is active; unit tests connect mongoose directly.
-  if (!serverStarted) {
+  // Unit tests connect mongoose directly without calling startServer().
+  if (!serverStarted && !process.env.VERCEL && process.env.NODE_ENV === 'test') {
     return next();
   }
   const pendingConnect = dbConnectPromise || attemptDatabaseConnect();
   if (pendingConnect) {
     await pendingConnect;
   }
+  // Health and public brand config gracefully handle disconnected state with diagnostics/defaults
+  if (req.path === '/health' || req.path === '/brand/config') {
+    return next();
+  }
   if (mongoose.connection.readyState === 1) {
     return next();
   }
   return res.status(503).json({
     success: false,
-    message: `Database unavailable: ${lastDbError || 'MongoDB not connected yet'}. Whitelist your IP in MongoDB Atlas Network Access or start local MongoDB.`,
+    message: `Database unavailable: ${lastDbError || 'MongoDB not connected yet'}. Whitelist 0.0.0.0/0 in MongoDB Atlas Network Access and verify MONGODB_URI.`,
+  });
+});
+
+// Root status endpoint for platform health checks
+app.get('/', (req, res) => {
+  res.json({
+    success: true,
+    service: 'Trusify Unified Multi-Vendor API',
+    health: '/api/health',
+    timestamp: new Date().toISOString(),
   });
 });
 

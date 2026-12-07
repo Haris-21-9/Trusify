@@ -112,6 +112,9 @@ export const App = () => {
     if (normalizedRole === 'seller') {
       return TERMINAL_ORIGINS.seller;
     }
+    if (import.meta.env?.VITE_CUSTOMER_URL) {
+      return import.meta.env.VITE_CUSTOMER_URL;
+    }
     if (routing?.origin) return routing.origin;
     return TERMINAL_ORIGINS.customer;
   };

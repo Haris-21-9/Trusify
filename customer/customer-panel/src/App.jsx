@@ -648,11 +648,14 @@ export const App = () => {
 
     const role = String(user?.role || routing?.terminal || 'customer').toLowerCase();
     if (role === 'admin' || role === 'seller') {
+      const configuredOrigin =
+        role === 'admin'
+          ? import.meta.env?.VITE_ADMIN_URL
+          : import.meta.env?.VITE_SELLER_URL;
       const targetOrigin = (
+        configuredOrigin ||
         routing?.origin ||
-        (role === 'admin'
-          ? import.meta.env.VITE_ADMIN_URL || 'http://localhost:3001'
-          : import.meta.env.VITE_SELLER_URL || 'http://localhost:3002')
+        (role === 'admin' ? 'http://localhost:3001' : 'http://localhost:3002')
       ).replace(/\/+$/, '');
       const vendorId = user?._id || user?.id || '';
       const vendorQuery =

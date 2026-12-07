@@ -294,7 +294,7 @@ export default function WebsiteSettingsPage({
           </div>
           <a
             className="website-settings-auth-alert__cta"
-            href="http://localhost:3003/?mode=login"
+            href={`${(import.meta.env?.VITE_LOGIN_URL || 'http://localhost:3003').replace(/\/+$/, '')}/?mode=login`}
             target="_blank"
             rel="noreferrer"
           >

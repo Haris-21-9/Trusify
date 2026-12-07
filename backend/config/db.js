@@ -91,6 +91,15 @@ const connectDB = async ({ exitOnFailure = true } = {}) => {
     }
   }
 
+  if (process.env.VERCEL) {
+    const detailedMessage = atlasFailure || 'MONGODB_URI environment variable is not configured in Vercel.';
+    console.error(`[MongoDB] Serverless Connection Error: ${detailedMessage}`);
+    if (exitOnFailure) {
+      process.exit(1);
+    }
+    throw new Error(detailedMessage);
+  }
+
   try {
     const conn = await mongoose.connect(localUri, {
       serverSelectionTimeoutMS: 5000,

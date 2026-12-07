@@ -9,21 +9,24 @@ const { normalizeWhatsAppNumber } = require('../utils/sendWhatsAppOtp');
 const SIGNUP_OTP_EXPIRY_MS = 10 * 60 * 1000; // 10 minutes
 const SIGNUP_OTP_COOLDOWN_MS = 30 * 1000; // 30 seconds
 
+const cleanOrigin = (value, fallback) =>
+  String(value || fallback).trim().replace(/\/+$/, '');
+
 const TERMINAL_ROUTES = {
   customer: {
     terminal: 'customer',
     redirectPath: '/storefront',
-    origin: 'http://localhost:3000',
+    origin: cleanOrigin(process.env.CUSTOMER_TERMINAL_URL, 'http://localhost:3000'),
   },
   admin: {
     terminal: 'admin',
     redirectPath: '/admin/dashboard',
-    origin: 'http://localhost:3001',
+    origin: cleanOrigin(process.env.ADMIN_TERMINAL_URL, 'http://localhost:3001'),
   },
   seller: {
     terminal: 'seller',
     redirectPath: '/seller/overview',
-    origin: 'http://localhost:3002',
+    origin: cleanOrigin(process.env.SELLER_TERMINAL_URL, 'http://localhost:3002'),
   },
 };
 
