@@ -583,7 +583,7 @@ export const App = () => {
       ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname);
     const loginOrigin = (
       import.meta.env?.VITE_LOGIN_URL ||
-      (isLocalhost ? 'http://localhost:3003' : 'https://trusify-login.vercel.app')
+      (isLocalhost ? 'http://localhost:3003' : 'https://trusify-r9cj.vercel.app')
     ).replace(/\/+$/, '');
     const cleanMode = mode === 'signup' ? 'signup' : 'login';
     window.location.href = `${loginOrigin}/?mode=${cleanMode}`;
