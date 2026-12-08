@@ -248,7 +248,14 @@ const verifyWhatsAppOtp = async (req, res) => {
       routing: {
         terminal: 'customer',
         redirectPath: '/storefront',
-        origin: (process.env.CUSTOMER_TERMINAL_URL || 'http://localhost:3000').trim().replace(/\/+$/, ''),
+        origin: (
+          process.env.CUSTOMER_TERMINAL_URL ||
+          (process.env.VERCEL
+            ? 'https://trusify-customer.vercel.app'
+            : 'http://localhost:3000')
+        )
+          .trim()
+          .replace(/\/+$/, ''),
       },
     });
   } catch (error) {

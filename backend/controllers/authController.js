@@ -9,24 +9,40 @@ const { normalizeWhatsAppNumber } = require('../utils/sendWhatsAppOtp');
 const SIGNUP_OTP_EXPIRY_MS = 10 * 60 * 1000; // 10 minutes
 const SIGNUP_OTP_COOLDOWN_MS = 30 * 1000; // 30 seconds
 
-const cleanOrigin = (value, fallback) =>
-  String(value || fallback).trim().replace(/\/+$/, '');
+const isVercelEnv = Boolean(process.env.VERCEL);
+
+const cleanOrigin = (value, localFallback, vercelFallback) =>
+  String(value || (isVercelEnv ? vercelFallback : localFallback))
+    .trim()
+    .replace(/\/+$/, '');
 
 const TERMINAL_ROUTES = {
   customer: {
     terminal: 'customer',
     redirectPath: '/storefront',
-    origin: cleanOrigin(process.env.CUSTOMER_TERMINAL_URL, 'http://localhost:3000'),
+    origin: cleanOrigin(
+      process.env.CUSTOMER_TERMINAL_URL,
+      'http://localhost:3000',
+      'https://trusify-customer.vercel.app'
+    ),
   },
   admin: {
     terminal: 'admin',
     redirectPath: '/admin/dashboard',
-    origin: cleanOrigin(process.env.ADMIN_TERMINAL_URL, 'http://localhost:3001'),
+    origin: cleanOrigin(
+      process.env.ADMIN_TERMINAL_URL,
+      'http://localhost:3001',
+      'https://trusify-admin.vercel.app'
+    ),
   },
   seller: {
     terminal: 'seller',
     redirectPath: '/seller/overview',
-    origin: cleanOrigin(process.env.SELLER_TERMINAL_URL, 'http://localhost:3002'),
+    origin: cleanOrigin(
+      process.env.SELLER_TERMINAL_URL,
+      'http://localhost:3002',
+      'https://trusify-seller.vercel.app'
+    ),
   },
 };
 
@@ -835,12 +851,43 @@ const updateProfile = async (req, res) => {
   }
 };
 
+/**
+ * POST /api/auth/admin/session
+ * Issues a direct session token for the Admin Dashboard (Admin has no separate login screen).
+ */
+const getAdminDirectSession = async (req, res) => {
+  try {
+    const adminUser = await User.findOne({ role: 'admin' }).sort({ createdAt: 1 });
+    if (!adminUser) {
+      return res.status(404).json({
+        success: false,
+        message: 'No Super Admin account found in database.',
+      });
+    }
+
+    const token = signToken(adminUser);
+    return res.json({
+      success: true,
+      token,
+      user: sanitizeUser(adminUser),
+      routing: TERMINAL_ROUTES.admin,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to establish Admin Dashboard session.',
+      error: error.message,
+    });
+  }
+};
+
 module.exports = {
   signupSendEmailOtp,
   signupVerifyEmailOtp,
   signupResendEmailOtp,
   registerUser,
   loginUser,
+  getAdminDirectSession,
   register: registerUser,
   login: loginUser,
   getMe,

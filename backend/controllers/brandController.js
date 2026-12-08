@@ -6,29 +6,49 @@ const Product = require('../models/Product');
 
 const { DEFAULT_BRAND_SETTINGS, DEFAULT_LOGIN_HERO_IMAGE } = BrandSettings;
 
-const cleanTerminalOrigin = (val, fallback) =>
-  String(val || fallback).trim().replace(/\/+$/, '');
+const isVercelEnv = Boolean(process.env.VERCEL);
+
+const cleanTerminalOrigin = (val, localFallback, vercelFallback) =>
+  String(val || (isVercelEnv ? vercelFallback : localFallback))
+    .trim()
+    .replace(/\/+$/, '');
 
 const CONNECTED_TERMINALS = [
   {
     id: 'admin',
     name: 'Admin Command Center',
-    origin: cleanTerminalOrigin(process.env.ADMIN_TERMINAL_URL, 'http://localhost:3001'),
+    origin: cleanTerminalOrigin(
+      process.env.ADMIN_TERMINAL_URL,
+      'http://localhost:3001',
+      'https://trusify-admin.vercel.app'
+    ),
   },
   {
     id: 'customer',
     name: 'Customer Storefront',
-    origin: cleanTerminalOrigin(process.env.CUSTOMER_TERMINAL_URL, 'http://localhost:3000'),
+    origin: cleanTerminalOrigin(
+      process.env.CUSTOMER_TERMINAL_URL,
+      'http://localhost:3000',
+      'https://trusify-customer.vercel.app'
+    ),
   },
   {
     id: 'seller',
     name: 'Seller Portal',
-    origin: cleanTerminalOrigin(process.env.SELLER_TERMINAL_URL, 'http://localhost:3002'),
+    origin: cleanTerminalOrigin(
+      process.env.SELLER_TERMINAL_URL,
+      'http://localhost:3002',
+      'https://trusify-seller.vercel.app'
+    ),
   },
   {
     id: 'login',
     name: 'Login & Sign-Up Gateway',
-    origin: cleanTerminalOrigin(process.env.LOGIN_TERMINAL_URL, 'http://localhost:3003'),
+    origin: cleanTerminalOrigin(
+      process.env.LOGIN_TERMINAL_URL,
+      'http://localhost:3003',
+      'https://trusify-login.vercel.app'
+    ),
   },
 ];
 

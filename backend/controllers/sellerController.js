@@ -448,7 +448,12 @@ const returnToAdminConsole = async (req, res) => {
     return res.json({
       success: true,
       message: 'Seller state synced with Admin Console.',
-      adminUrl: (process.env.ADMIN_TERMINAL_URL || 'http://localhost:3001').replace(/\/+$/, ''),
+      adminUrl: (
+        process.env.ADMIN_TERMINAL_URL ||
+        (process.env.VERCEL
+          ? 'https://trusify-admin.vercel.app'
+          : 'http://localhost:3001')
+      ).replace(/\/+$/, ''),
       syncedAt,
     });
   } catch (error) {

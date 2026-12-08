@@ -6,10 +6,34 @@ import {
   fetchBrandConfig,
 } from './api/axiosConfig.js';
 
+const isLocalhostHost =
+  typeof window !== 'undefined' &&
+  ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname);
+
+const resolveTerminalUrl = (envVal, localUrl, vercelUrl) => {
+  const clean = String(envVal || '').trim().replace(/\/+$/, '');
+  if (clean && (isLocalhostHost || !/^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(clean))) {
+    return clean;
+  }
+  return isLocalhostHost ? localUrl : vercelUrl;
+};
+
 const TERMINAL_ORIGINS = {
-  customer: import.meta.env?.VITE_CUSTOMER_URL || 'http://localhost:3000',
-  admin: import.meta.env?.VITE_ADMIN_URL || 'http://localhost:3001',
-  seller: import.meta.env?.VITE_SELLER_URL || 'http://localhost:3002',
+  customer: resolveTerminalUrl(
+    import.meta.env?.VITE_CUSTOMER_URL,
+    'http://localhost:3000',
+    'https://trusify-customer.vercel.app'
+  ),
+  admin: resolveTerminalUrl(
+    import.meta.env?.VITE_ADMIN_URL,
+    'http://localhost:3001',
+    'https://trusify-admin.vercel.app'
+  ),
+  seller: resolveTerminalUrl(
+    import.meta.env?.VITE_SELLER_URL,
+    'http://localhost:3002',
+    'https://trusify-seller.vercel.app'
+  ),
 };
 
 export const App = () => {
@@ -112,11 +136,7 @@ export const App = () => {
     if (normalizedRole === 'seller') {
       return TERMINAL_ORIGINS.seller;
     }
-    if (import.meta.env?.VITE_CUSTOMER_URL) {
-      return import.meta.env.VITE_CUSTOMER_URL;
-    }
-    if (routing?.origin) return routing.origin;
-    return TERMINAL_ORIGINS.customer;
+    return TERMINAL_ORIGINS.customer || routing?.origin;
   };
 
   const handleAuthSuccess = ({ token, user, routing }) => {

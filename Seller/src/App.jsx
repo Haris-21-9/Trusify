@@ -52,7 +52,6 @@ import SellerNotificationsPage from './pages/SellerNotificationsPage/SellerNotif
 import SellerSettingsPage from './pages/SellerSettingsPage/SellerSettingsPage';
 import SellerPageSettings from './pages/SellerPageSettings/SellerPageSettings';
 import SellerProfilePage from './pages/SellerProfilePage/SellerProfilePage';
-import SellerLoginPage from './pages/SellerLoginPage/SellerLoginPage';
 
 const mapBackendProduct = (p) => ({
   _id: p._id,
@@ -330,7 +329,6 @@ export default function App() {
     const s = getStoredSellerSession();
     return Boolean(s.token && (adminLaunch?.vendorId || s.vendorId || s.user?._id));
   });
-  const [sellerSessionNonce, setSellerSessionNonce] = useState(0);
   const [globalBrandConfig, setGlobalBrandConfig] = useState(null);
 
   const effectiveBranding = useMemo(() => {
@@ -611,7 +609,7 @@ export default function App() {
     return () => {
       active = false;
     };
-  }, [adminLaunch, hasSellerSession, sellerSessionNonce]);
+  }, [adminLaunch, hasSellerSession]);
 
   const forecasts = useMemo(
     () =>
@@ -1563,11 +1561,14 @@ export default function App() {
     if (returningToAdmin) return;
     setReturningToAdmin(true);
     const { adminReturnUrl, token } = getStoredSellerSession();
+    const isLocalhost =
+      typeof window !== 'undefined' &&
+      ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname);
     let targetAdminUrl =
       adminLaunch?.adminUrl ||
       adminReturnUrl ||
       import.meta.env?.VITE_ADMIN_URL ||
-      'http://localhost:3001';
+      (isLocalhost ? 'http://localhost:3001' : 'https://trusify-admin.vercel.app');
 
     if (token) {
       try {
@@ -1583,52 +1584,6 @@ export default function App() {
     setReturningToAdmin(false);
     window.location.href = targetAdminUrl;
   };
-
-  const handleSellerLoginSuccess = ({ token, user }) => {
-    const vendorId = user?._id || user?.id || '';
-    try {
-      if (token) {
-        localStorage.setItem('trusify_seller_token', token);
-        localStorage.setItem('trusify_token', token);
-      }
-      if (vendorId) {
-        localStorage.setItem('trusify_seller_vendor_id', String(vendorId));
-      }
-      localStorage.setItem('trusify_launched_by_admin', 'false');
-      localStorage.removeItem('trusify_admin_return_url');
-      sessionStorage.removeItem('trusify_admin_viewing_vendor');
-      if (user) {
-        localStorage.setItem('trusify_user', JSON.stringify(user));
-      }
-    } catch {
-      // Ignore storage errors
-    }
-    setLaunchedByAdmin(false);
-    if (user) {
-      setStoreProfile(buildEmptyStoreProfile(user));
-    }
-    setActivePage('overview');
-    setHasSellerSession(true);
-    setSellerSessionNonce((n) => n + 1);
-    showToast(`Welcome back, ${user?.storeName || user?.name || 'Seller'}!`);
-  };
-
-  if (!hasSellerSession) {
-    return (
-      <>
-        <SellerLoginPage
-          branding={effectiveBranding}
-          onLoginSuccess={handleSellerLoginSuccess}
-        />
-        {toastMessage && (
-          <div className="seller-toast" role="status" aria-live="polite">
-            <span className="seller-toast-dot" />
-            <span>{toastMessage}</span>
-          </div>
-        )}
-      </>
-    );
-  }
 
   return (
     <div
@@ -1698,10 +1653,15 @@ export default function App() {
                 Seller session is not active on this port. Sign in via the Login Gateway (or launch from Admin → Vendors) to load your store&apos;s live MongoDB products, sales &amp; orders.
               </span>
               <a
-                href={import.meta.env?.VITE_LOGIN_URL || 'http://localhost:3003'}
+                href={
+                  import.meta.env?.VITE_LOGIN_URL ||
+                  (['localhost', '127.0.0.1', '::1'].includes(window.location.hostname)
+                    ? 'http://localhost:3003'
+                    : 'https://trusify-login.vercel.app')
+                }
                 style={{ fontWeight: 700, color: '#ff5a1f', textDecoration: 'underline' }}
               >
-                Open Login Gateway (3003) →
+                Sign In via Trusify Login →
               </a>
             </div>
           )}

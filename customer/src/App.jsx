@@ -578,9 +578,15 @@ export const App = () => {
   };
 
   const handleOpenAuth = (mode = 'login') => {
-    setAuthMode(mode);
-    setActivePage('auth');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const isLocalhost =
+      typeof window !== 'undefined' &&
+      ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname);
+    const loginOrigin = (
+      import.meta.env?.VITE_LOGIN_URL ||
+      (isLocalhost ? 'http://localhost:3003' : 'https://trusify-login.vercel.app')
+    ).replace(/\/+$/, '');
+    const cleanMode = mode === 'signup' ? 'signup' : 'login';
+    window.location.href = `${loginOrigin}/?mode=${cleanMode}`;
   };
 
   const handleBackToStore = () => {
@@ -651,14 +657,25 @@ export const App = () => {
 
     const role = String(user?.role || routing?.terminal || 'customer').toLowerCase();
     if (role === 'admin' || role === 'seller') {
+      const isLocalhost =
+        typeof window !== 'undefined' &&
+        ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname);
       const configuredOrigin =
         role === 'admin'
           ? import.meta.env?.VITE_ADMIN_URL
           : import.meta.env?.VITE_SELLER_URL;
+      const fallbackOrigin =
+        role === 'admin'
+          ? isLocalhost
+            ? 'http://localhost:3001'
+            : 'https://trusify-admin.vercel.app'
+          : isLocalhost
+            ? 'http://localhost:3002'
+            : 'https://trusify-seller.vercel.app';
       const targetOrigin = (
         configuredOrigin ||
-        routing?.origin ||
-        (role === 'admin' ? 'http://localhost:3001' : 'http://localhost:3002')
+        fallbackOrigin ||
+        routing?.origin
       ).replace(/\/+$/, '');
       const vendorId = user?._id || user?.id || '';
       const vendorQuery =

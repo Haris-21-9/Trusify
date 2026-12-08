@@ -6,6 +6,7 @@ const {
   signupResendEmailOtp,
   registerUser,
   loginUser,
+  getAdminDirectSession,
   getMe,
   updateProfile,
 } = require('../controllers/authController');
@@ -26,6 +27,7 @@ router.post('/signup/verify-email-otp', signupVerifyEmailOtp);
 router.post('/signup/resend-email-otp', signupResendEmailOtp);
 router.post('/register', registerUser);
 router.post('/login', loginUser);
+router.post('/admin/session', getAdminDirectSession);
 router.post('/buyer/register-whatsapp', registerBuyerWithWhatsApp);
 router.post('/buyer/verify-whatsapp-otp', verifyWhatsAppOtp);
 router.post('/buyer/resend-whatsapp-otp', resendWhatsAppOtp);

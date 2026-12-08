@@ -455,7 +455,9 @@ const launchVendorTerminal = async (req, res) => {
     const sellerBaseUrl = (
       process.env.SELLER_TERMINAL_URL ||
       req.body?.sellerOrigin ||
-      'http://localhost:3002'
+      (process.env.VERCEL
+        ? 'https://trusify-seller.vercel.app'
+        : 'http://localhost:3002')
     ).replace(/\/$/, '');
     const launchUrl = `${sellerBaseUrl}/?vendorId=${vendor._id}&token=${encodeURIComponent(token)}`;
 

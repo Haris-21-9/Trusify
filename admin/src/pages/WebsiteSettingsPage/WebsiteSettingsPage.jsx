@@ -294,7 +294,12 @@ export default function WebsiteSettingsPage({
           </div>
           <a
             className="website-settings-auth-alert__cta"
-            href={`${(import.meta.env?.VITE_LOGIN_URL || 'http://localhost:3003').replace(/\/+$/, '')}/?mode=login`}
+            href={`${(
+              import.meta.env?.VITE_LOGIN_URL ||
+              (['localhost', '127.0.0.1', '::1'].includes(window.location.hostname)
+                ? 'http://localhost:3003'
+                : 'https://trusify-login.vercel.app')
+            ).replace(/\/+$/, '')}/?mode=login`}
             target="_blank"
             rel="noreferrer"
           >

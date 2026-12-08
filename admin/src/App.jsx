@@ -19,7 +19,6 @@ import WebsiteSettingsPage, {
   readLocalUnauthBrandDraft,
 } from './pages/WebsiteSettingsPage/WebsiteSettingsPage';
 import EditProfilePage from './pages/EditProfilePage/EditProfilePage';
-import AdminLoginPage from './pages/AdminLoginPage/AdminLoginPage';
 import { formatCurrencyPKR, getInitials } from './utils/formatters';
 import {
   DEFAULT_ADMIN_THEME,
@@ -33,6 +32,7 @@ import {
 } from './utils/applyBrandIdentity';
 import {
   getAuthToken,
+  bootstrapAdminSessionApi,
   fetchCurrentAdmin,
   fetchAdminOverview,
   fetchAdminBuyersApi,
@@ -592,15 +592,30 @@ export default function App() {
 
     loadPublicBrand();
 
-    const token = getAuthToken();
-    setHasAuthToken(Boolean(token));
-    if (!token) {
-      return () => {
-        active = false;
-      };
-    }
-
     const loadAdminWorkspace = async () => {
+      let token = getAuthToken();
+      if (!token) {
+        try {
+          const bootSession = await bootstrapAdminSessionApi();
+          if (bootSession?.token) {
+            localStorage.setItem('trusify_admin_token', bootSession.token);
+            localStorage.setItem('trusify_token', bootSession.token);
+            if (bootSession.user) {
+              localStorage.setItem('trusify_user', JSON.stringify(bootSession.user));
+            }
+            token = bootSession.token;
+          }
+        } catch {
+          // Leave unauthenticated if backend unreachable
+        }
+      }
+
+      if (!active) return;
+      setHasAuthToken(Boolean(token));
+      if (!token) {
+        return;
+      }
+
       setNotificationsLoading(true);
       setSettingsLoading(true);
       try {
@@ -633,11 +648,24 @@ export default function App() {
             (overviewRes.reason?.status === 401 || overviewRes.reason?.status === 403))
         ) {
           try {
-            localStorage.removeItem('trusify_admin_token');
-            localStorage.removeItem('trusify_token');
-            localStorage.removeItem('trusify_user');
+            const refreshed = await bootstrapAdminSessionApi();
+            if (refreshed?.token) {
+              localStorage.setItem('trusify_admin_token', refreshed.token);
+              localStorage.setItem('trusify_token', refreshed.token);
+              if (refreshed.user) {
+                localStorage.setItem('trusify_user', JSON.stringify(refreshed.user));
+              }
+              if (active) {
+                const retryOverview = await fetchAdminOverview().catch(() => null);
+                if (active && retryOverview?.success) {
+                  applyOverviewState(retryOverview);
+                }
+                setHasAuthToken(true);
+              }
+              return;
+            }
           } catch {
-            // Ignore storage errors
+            // Fall through to unauthenticated notice
           }
           setHasAuthToken(false);
           return;
@@ -775,7 +803,7 @@ export default function App() {
       document.removeEventListener('visibilitychange', onVisibilityRefresh);
       clearInterval(pollTimer);
     };
-  }, [applyOverviewState, hasAuthToken]);
+  }, [applyOverviewState]);
 
   useEffect(() => {
     const token = getAuthToken();
@@ -836,25 +864,6 @@ export default function App() {
     setBuyers(nextBuyers);
     setBuyersSummary(nextSummary);
   }, []);
-
-  const handleAdminLoginSuccess = ({ token, user }) => {
-    try {
-      if (token) {
-        localStorage.setItem('trusify_admin_token', token);
-        localStorage.setItem('trusify_token', token);
-      }
-      if (user) {
-        localStorage.setItem('trusify_user', JSON.stringify(user));
-      }
-    } catch {
-      // Ignore storage quota errors
-    }
-    if (user) {
-      setAdminProfile(readStoredAdminProfile());
-    }
-    setHasAuthToken(true);
-    showToast(`Welcome back, ${user?.name || 'Admin'}!`, 'success');
-  };
 
   const handleSignOut = () => {
     try {
@@ -1426,26 +1435,6 @@ export default function App() {
     unreadNotifications: unreadNotificationsCount,
   };
 
-  if (!hasAuthToken) {
-    return (
-      <>
-        <AdminLoginPage
-          brandIdentity={liveBrandPreview || platformSettings}
-          onLoginSuccess={handleAdminLoginSuccess}
-        />
-        {toast && (
-          <div
-            className={`app-toast app-toast--${toast.tone}`}
-            role="status"
-            aria-live="polite"
-          >
-            <span>{toast.message}</span>
-          </div>
-        )}
-      </>
-    );
-  }
-
   return (
     <div
       className={`app-shell ${sidebarCollapsed ? 'app-shell--collapsed' : ''} ${
@@ -1510,10 +1499,15 @@ export default function App() {
                 Admin session is not active on this port. Sign in via the Login Gateway to load live MongoDB vendors, products, orders &amp; analytics.
               </span>
               <a
-                href={import.meta.env?.VITE_LOGIN_URL || 'http://localhost:3003'}
+                href={
+                  import.meta.env?.VITE_LOGIN_URL ||
+                  (['localhost', '127.0.0.1', '::1'].includes(window.location.hostname)
+                    ? 'http://localhost:3003'
+                    : 'https://trusify-login.vercel.app')
+                }
                 style={{ fontWeight: 700, color: '#ff5a1f', textDecoration: 'underline' }}
               >
-                Open Login Gateway (3003) →
+                Open Trusify Login →
               </a>
             </div>
           )}

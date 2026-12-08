@@ -2,8 +2,13 @@ const PROD_BACKEND_API_URL = 'https://trusify-backend.vercel.app/api';
 const isLocalhostHost =
   typeof window !== 'undefined' &&
   ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname);
+const envApiUrl = String(import.meta.env?.VITE_API_URL || '').trim();
+const effectiveEnvApiUrl =
+  !isLocalhostHost && /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(envApiUrl)
+    ? ''
+    : envApiUrl;
 const rawApiBase = (
-  import.meta.env?.VITE_API_URL || (isLocalhostHost ? '/api' : PROD_BACKEND_API_URL)
+  effectiveEnvApiUrl || (isLocalhostHost ? '/api' : PROD_BACKEND_API_URL)
 )
   .trim()
   .replace(/\/+$/, '');
@@ -99,6 +104,11 @@ export const loginAdminApi = (payload) =>
   apiRequest('/auth/login', {
     method: 'POST',
     body: JSON.stringify(payload),
+  });
+
+export const bootstrapAdminSessionApi = () =>
+  apiRequest('/auth/admin/session', {
+    method: 'POST',
   });
 
 export const verifyAdmin2FaApi = (payload) =>

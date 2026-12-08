@@ -15,7 +15,14 @@ const OTP_RESEND_COOLDOWN_MS = 45 * 1000; // 45 seconds
 const SELLER_ROUTING = {
   terminal: 'seller',
   redirectPath: '/seller/overview',
-  origin: (process.env.SELLER_TERMINAL_URL || 'http://localhost:3002').trim().replace(/\/+$/, ''),
+  origin: (
+    process.env.SELLER_TERMINAL_URL ||
+    (process.env.VERCEL
+      ? 'https://trusify-seller.vercel.app'
+      : 'http://localhost:3002')
+  )
+    .trim()
+    .replace(/\/+$/, ''),
 };
 
 const signSellerToken = (user) => {

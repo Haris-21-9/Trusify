@@ -217,7 +217,12 @@ export default function Sidebar({
 
   const handleLaunchVendorTerminal = async (vendor) => {
     if (!vendor?._id || launchingVendorId) return;
-    const sellerOrigin = import.meta.env?.VITE_SELLER_URL || 'http://localhost:3002';
+    const isLocalhost =
+      typeof window !== 'undefined' &&
+      ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname);
+    const sellerOrigin =
+      import.meta.env?.VITE_SELLER_URL ||
+      (isLocalhost ? 'http://localhost:3002' : 'https://trusify-seller.vercel.app');
     const targetTab = window.open('about:blank', '_blank');
 
     setLaunchingVendorId(vendor._id);
