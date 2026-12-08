@@ -10,9 +10,23 @@ const isLocalhostHost =
   typeof window !== 'undefined' &&
   ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname);
 
+const isValidHttpOrigin = (val) => {
+  const s = String(val || '').trim();
+  if (!s || /[<>]|%3C|%3E/i.test(s)) return false;
+  try {
+    const parsed = new URL(s);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
+
 const resolveTerminalUrl = (envVal, localUrl, vercelUrl) => {
   const clean = String(envVal || '').trim().replace(/\/+$/, '');
-  if (clean && (isLocalhostHost || !/^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(clean))) {
+  if (
+    isValidHttpOrigin(clean) &&
+    (isLocalhostHost || !/^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(clean))
+  ) {
     return clean;
   }
   return isLocalhostHost ? localUrl : vercelUrl;
@@ -130,13 +144,23 @@ export const App = () => {
 
   const getTargetTerminalUrl = (role, routing) => {
     const normalizedRole = String(role || routing?.terminal || 'customer').toLowerCase();
-    if (normalizedRole === 'admin') {
-      return TERMINAL_ORIGINS.admin;
+    const envOrigin =
+      normalizedRole === 'admin'
+        ? import.meta.env?.VITE_ADMIN_URL
+        : normalizedRole === 'seller'
+          ? import.meta.env?.VITE_SELLER_URL
+          : import.meta.env?.VITE_CUSTOMER_URL;
+
+    if (
+      isValidHttpOrigin(envOrigin) &&
+      (isLocalhostHost || !/^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(envOrigin))
+    ) {
+      return String(envOrigin).trim().replace(/\/+$/, '');
     }
-    if (normalizedRole === 'seller') {
-      return TERMINAL_ORIGINS.seller;
+    if (isValidHttpOrigin(routing?.origin)) {
+      return String(routing.origin).trim().replace(/\/+$/, '');
     }
-    return TERMINAL_ORIGINS.customer || routing?.origin;
+    return TERMINAL_ORIGINS[normalizedRole] || TERMINAL_ORIGINS.customer;
   };
 
   const handleAuthSuccess = ({ token, user, routing }) => {
