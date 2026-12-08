@@ -1,4 +1,4 @@
-const PROD_BACKEND_API_URL = 'https://trusify-backend.vercel.app/api';
+const PROD_BACKEND_API_URL = 'https://trusify-pi.vercel.app/api';
 const isLocalhostHost =
   typeof window !== 'undefined' &&
   ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname);
