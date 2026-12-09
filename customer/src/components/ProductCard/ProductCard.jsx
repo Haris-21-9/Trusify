@@ -9,6 +9,7 @@ export const ProductCard = ({
   onToggleWishlist,
   onAddToCart,
   onBuyNow,
+  onOpenProduct,
   onQuickView,
 }) => {
   const [imgFailed, setImgFailed] = useState(false);
@@ -23,7 +24,11 @@ export const ProductCard = ({
   const swatches = product.swatches || [];
 
   const handleCardSelect = () => {
-    if (onAddToCart) {
+    if (onOpenProduct) {
+      onOpenProduct(product);
+    } else if (onQuickView) {
+      onQuickView(product);
+    } else if (onAddToCart) {
       onAddToCart(product);
     }
   };
@@ -43,7 +48,7 @@ export const ProductCard = ({
       onKeyDown={handleCardKeyDown}
       role="button"
       tabIndex={0}
-      aria-label={`Select ${product.title} to add to cart`}
+      aria-label={`View ${product.title}`}
     >
       <div className="product-card__media">
         {!imgFailed ? (
@@ -101,10 +106,10 @@ export const ProductCard = ({
               className="product-card__action-icon"
               onClick={(e) => {
                 e.stopPropagation();
-                onQuickView(product);
+                (onOpenProduct || onQuickView)?.(product);
               }}
-              aria-label={`Quick view ${product.title}`}
-              title="Quick View"
+              aria-label={`View ${product.title}`}
+              title="View Details"
             >
               <Eye size={15} />
             </button>
@@ -128,7 +133,11 @@ export const ProductCard = ({
             className="product-card__quick-buy"
             onClick={(e) => {
               e.stopPropagation();
-              handleCardSelect();
+              if (onBuyNow) {
+                onBuyNow(product);
+              } else {
+                onAddToCart(product);
+              }
             }}
           >
             <Zap size={14} />

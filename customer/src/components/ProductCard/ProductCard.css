@@ -301,34 +301,46 @@
   padding-top: 8px;
   border-top: 1px solid var(--bg-surface-muted);
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
 }
 
 .product-card__pricing {
   display: flex;
   align-items: baseline;
-  gap: 6px;
+  gap: 5px;
+  flex-wrap: nowrap;
+  min-width: 0;
+  white-space: nowrap;
 }
 
 .product-card__price {
-  font-size: 1.06rem;
+  font-size: 0.92rem;
   font-weight: 800;
-  color: var(--text-primary);
+  color: var(--brand-orange);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
 }
 
 .product-card__original-price {
-  font-size: 0.76rem;
+  font-size: 0.72rem;
   color: var(--text-muted);
   text-decoration: line-through;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .product-card__rating {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  font-size: 0.76rem;
+  font-size: 0.74rem;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .product-card__star {

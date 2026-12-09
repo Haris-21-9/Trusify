@@ -229,6 +229,16 @@ export const fetchProducts = async () => {
   return products;
 };
 
+export const fetchProductDetails = async (productId) => {
+  const data = await requestJson(`/customer/products/${encodeURIComponent(productId)}`);
+  return {
+    product: data?.product ? normalizeProduct(data.product) : null,
+    reviews: Array.isArray(data?.reviews) ? data.reviews : [],
+    ratingBreakdown: Array.isArray(data?.ratingBreakdown) ? data.ratingBreakdown : [],
+    sellerStats: data?.sellerStats || null,
+  };
+};
+
 export const fetchCategories = async () => {
   const data = await requestJson('/customer/categories');
   return Array.isArray(data?.categories) ? data.categories : [];

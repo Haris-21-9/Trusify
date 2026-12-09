@@ -24,6 +24,7 @@ export const Home = ({
   onToggleWishlist,
   onAddToCart,
   onBuyNow,
+  onOpenProduct,
   onQuickView,
   onOpenTracking,
   isCatalogLoading = false,
@@ -64,6 +65,7 @@ export const Home = ({
           products={allProducts}
           onAddToCart={onAddToCart}
           onBuyNow={onBuyNow}
+          onOpenProduct={onOpenProduct || onQuickView}
           onViewAllFlash={handleViewAllFlash}
         />
 
@@ -82,6 +84,7 @@ export const Home = ({
           onToggleWishlist={onToggleWishlist}
           onAddToCart={onAddToCart}
           onBuyNow={onBuyNow}
+          onOpenProduct={onOpenProduct || onQuickView}
           onQuickView={onQuickView}
           isCatalogLoading={isCatalogLoading}
           catalogError={catalogError}

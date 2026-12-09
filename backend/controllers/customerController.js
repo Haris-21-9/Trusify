@@ -327,28 +327,97 @@ const getProductById = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Product not found.' });
     }
 
-    const reviews = await Review.find({ productId: product._id })
-      .populate('customerId', 'name')
-      .sort({ createdAt: -1 })
-      .limit(20)
-      .lean();
+    const sellerObjectId = product.sellerId?._id || product.sellerId;
+
+    const [reviews, productAgg, sellerAgg] = await Promise.all([
+      Review.find({ productId: product._id })
+        .populate('customerId', 'name')
+        .sort({ createdAt: -1 })
+        .limit(50)
+        .lean(),
+      Review.aggregate([
+        { $match: { productId: product._id } },
+        {
+          $group: {
+            _id: '$rating',
+            count: { $sum: 1 },
+          },
+        },
+      ]),
+      sellerObjectId
+        ? Review.aggregate([
+            { $match: { sellerId: sellerObjectId } },
+            {
+              $group: {
+                _id: '$sellerId',
+                avgRating: { $avg: '$rating' },
+                totalReviews: { $sum: 1 },
+                positiveCount: {
+                  $sum: { $cond: [{ $gte: ['$rating', 4] }, 1, 0] },
+                },
+              },
+            },
+          ])
+        : Promise.resolve([]),
+    ]);
+
+    const starCounts = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+    let totalRatingPoints = 0;
+    let totalProductReviews = 0;
+    for (const row of productAgg) {
+      const star = Math.min(5, Math.max(1, Math.round(Number(row._id || 0))));
+      const cnt = Number(row.count || 0);
+      starCounts[star] = (starCounts[star] || 0) + cnt;
+      totalRatingPoints += star * cnt;
+      totalProductReviews += cnt;
+    }
+
+    const computedRating =
+      totalProductReviews > 0
+        ? round2(totalRatingPoints / totalProductReviews)
+        : Number(product.rating ?? 4.8);
+
+    const ratingBreakdown = [5, 4, 3, 2, 1].map((star) => ({
+      star,
+      count: starCounts[star],
+      pct: totalProductReviews > 0 ? Math.round((starCounts[star] / totalProductReviews) * 100) : 0,
+    }));
+
+    const sellerRow = sellerAgg[0] || null;
+    const sellerReviewCount = Number(sellerRow?.totalReviews || 0);
+    const sellerAvgRating =
+      sellerReviewCount > 0 ? round2(sellerRow.avgRating) : Number(product.rating ?? 0);
+    const sellerPositivePct =
+      sellerReviewCount > 0
+        ? Math.round((Number(sellerRow.positiveCount || 0) / sellerReviewCount) * 100)
+        : Number(product.sellerId?.sentimentScore ?? 95);
 
     return res.json({
       success: true,
       product: {
         ...product,
+        rating: computedRating,
+        reviewCount: totalProductReviews,
         longevityPrediction:
           product.longevityPrediction && product.longevityPrediction.longevityScore
             ? product.longevityPrediction
             : computeLongevityPrediction({
                 category: product.category,
                 price: product.price,
-                rating: product.rating,
+                rating: computedRating,
                 isFlashSale: product.isFlashSale,
                 soldCount: product.soldCount,
               }),
       },
       reviews,
+      ratingBreakdown,
+      sellerStats: {
+        sellerId: sellerObjectId ? String(sellerObjectId) : '',
+        storeName: product.sellerId?.storeName || product.sellerName || 'Verified Store',
+        sellerReviewCount,
+        sellerAvgRating,
+        sellerPositivePct,
+      },
     });
   } catch (error) {
     return res.status(500).json({
@@ -888,14 +957,42 @@ const submitReview = async (req, res) => {
       await product.save();
     }
 
-    // Update seller sentimentScore & flag status
+    // Update seller sentimentScore & flag status based on seller's own reviews
     const seller = await User.findById(product.sellerId);
     if (seller) {
-      const settings = await PlatformSettings.findOne({ singletonKey: 'GLOBAL_SETTINGS' }).lean();
+      const [settings, sellerReviewAgg] = await Promise.all([
+        PlatformSettings.findOne({ singletonKey: 'GLOBAL_SETTINGS' }).lean(),
+        Review.aggregate([
+          { $match: { sellerId: seller._id } },
+          {
+            $group: {
+              _id: '$sellerId',
+              avgRating: { $avg: '$rating' },
+              totalReviews: { $sum: 1 },
+              positiveCount: {
+                $sum: { $cond: [{ $gte: ['$rating', 4] }, 1, 0] },
+              },
+            },
+          },
+        ]),
+      ]);
+
       const autoFlagEnabled = settings ? settings.aiAutoFlagEnabled !== false : true;
       const autoFlagThreshold = settings?.aiSentimentThreshold ?? 65;
 
-      const nextScore = Math.max(0, Math.min(100, round2(seller.sentimentScore + analysis.sentimentScoreDelta)));
+      const sellerStatsRow = sellerReviewAgg[0];
+      const deltaScore = Math.max(
+        0,
+        Math.min(100, round2(seller.sentimentScore + analysis.sentimentScoreDelta))
+      );
+      const calculatedSellerScore = sellerStatsRow?.totalReviews
+        ? Math.round((Number(sellerStatsRow.avgRating || 0) / 5) * 100)
+        : deltaScore;
+      const nextScore = Math.max(
+        0,
+        Math.min(100, round2((deltaScore + calculatedSellerScore) / 2))
+      );
+
       seller.sentimentScore = nextScore;
       seller.aiTrustScore = Math.max(0, Math.min(100, round2((seller.aiTrustScore + nextScore) / 2)));
 
@@ -914,50 +1011,64 @@ const submitReview = async (req, res) => {
         }
       }
 
-      if (numericRating <= 2 || analysis.isFlaggedAlert) {
-        const sellerNegPref = seller.storeSettings?.alertPrefs?.negativeReviewAlerts !== false;
-        const reviewAlerts = [
-          {
-            recipientRole: 'admin',
-            recipientId: null,
-            type: 'ai_sentiment',
-            title: 'Vendor Flagged',
-            message: `Vendor Flagged: ${seller.storeName || seller.name} — ${analysis.emotionTag} detected (${numericRating}/5)`,
-            severity: 'critical',
-            targetRoute: 'vendors',
-            referenceId: String(seller._id),
-          },
-        ];
-        if (sellerNegPref) {
-          reviewAlerts.push({
-            recipientRole: 'seller',
-            recipientId: seller._id,
-            type: 'ai_sentiment',
-            title: 'AI Emotion Alert',
-            message: `AI Emotion Alert: ${analysis.emotionTag} buyer feedback (${numericRating}/5) on ${product.title}`,
-            severity: 'critical',
-            targetRoute: 'overview',
-            referenceId: String(review._id),
-          });
-        }
-        notifyTerminals(reviewAlerts);
+      const sellerNegPref = seller.storeSettings?.alertPrefs?.negativeReviewAlerts !== false;
+      const isNegativeAlert = numericRating <= 2 || analysis.isFlaggedAlert;
+      const reviewAlerts = [
+        {
+          recipientRole: 'admin',
+          recipientId: null,
+          type: 'ai_sentiment',
+          title: isNegativeAlert ? 'Vendor Flagged' : 'New Product Review',
+          message: isNegativeAlert
+            ? `Vendor Flagged: ${seller.storeName || seller.name} — ${analysis.emotionTag} detected (${numericRating}/5) on ${product.title}`
+            : `New Review (${numericRating}/5) on ${product.title} by ${seller.storeName || seller.name} — ${analysis.emotionTag}`,
+          severity: isNegativeAlert ? 'critical' : 'info',
+          targetRoute: isNegativeAlert ? 'vendors' : 'sentiment',
+          referenceId: isNegativeAlert ? String(seller._id) : String(review._id),
+        },
+      ];
+
+      if (!isNegativeAlert || sellerNegPref) {
+        reviewAlerts.push({
+          recipientRole: 'seller',
+          recipientId: seller._id,
+          type: 'ai_sentiment',
+          title: isNegativeAlert ? 'AI Emotion Alert' : 'New Product Review',
+          message: isNegativeAlert
+            ? `AI Emotion Alert: ${analysis.emotionTag} buyer feedback (${numericRating}/5) on ${product.title}`
+            : `New ${numericRating}/5 review on "${product.title}" — product rating updated to ${product.rating}/5`,
+          severity: isNegativeAlert ? 'critical' : 'info',
+          targetRoute: isNegativeAlert ? 'overview' : 'payouts',
+          referenceId: String(review._id),
+        });
       }
 
+      notifyTerminals(reviewAlerts);
       await seller.save();
     }
+
+    const populatedReview = await Review.findById(review._id)
+      .populate('customerId', 'name')
+      .lean();
 
     return res.status(201).json({
       success: true,
       message: analysis.isFlaggedAlert
         ? 'Review recorded. AI Sentiment Engine flagged this vendor for quality/frustration review.'
         : 'Review recorded and AI sentiment updated.',
-      review,
+      review: populatedReview || review,
+      productStats: {
+        productId: String(product._id),
+        rating: product.rating,
+        reviewCount: product.reviewCount,
+      },
       aiAnalysis: analysis,
       sellerSnapshot: seller
         ? {
             _id: seller._id,
             storeName: seller.storeName,
             sentimentScore: seller.sentimentScore,
+            aiTrustScore: seller.aiTrustScore,
             storeStatus: seller.storeStatus,
             isFlagged: seller.isFlagged,
             flagReason: seller.flagReason,

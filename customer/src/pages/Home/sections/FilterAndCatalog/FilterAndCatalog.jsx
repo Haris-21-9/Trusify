@@ -53,6 +53,7 @@ export const FilterAndCatalog = ({
   onToggleWishlist,
   onAddToCart,
   onBuyNow,
+  onOpenProduct,
   onQuickView,
   isCatalogLoading = false,
   catalogError = '',
@@ -335,6 +336,7 @@ export const FilterAndCatalog = ({
                   onToggleWishlist={onToggleWishlist}
                   onAddToCart={onAddToCart}
                   onBuyNow={onBuyNow}
+                  onOpenProduct={onOpenProduct}
                   onQuickView={onQuickView}
                 />
               ))}

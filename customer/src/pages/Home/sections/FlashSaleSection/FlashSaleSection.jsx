@@ -33,7 +33,13 @@ const FlashCardMedia = ({ src, alt, discount }) => {
   );
 };
 
-export const FlashSaleSection = ({ products, onAddToCart, onBuyNow, onViewAllFlash }) => {
+export const FlashSaleSection = ({
+  products,
+  onAddToCart,
+  onBuyNow,
+  onOpenProduct,
+  onViewAllFlash,
+}) => {
   const [timeLeft, setTimeLeft] = useState({ hours: 6, minutes: 42, seconds: 19 });
 
   useEffect(() => {
@@ -106,8 +112,18 @@ export const FlashSaleSection = ({ products, onAddToCart, onBuyNow, onViewAllFla
           );
 
           const handleCardSelect = () => {
+            if (onOpenProduct) {
+              onOpenProduct(product);
+            } else if (onAddToCart) {
+              onAddToCart(product);
+            }
+          };
+
+          const handleClaimDeal = () => {
             if (onAddToCart) {
               onAddToCart(product);
+            } else if (onBuyNow) {
+              onBuyNow(product);
             }
           };
 
@@ -127,7 +143,7 @@ export const FlashSaleSection = ({ products, onAddToCart, onBuyNow, onViewAllFla
               onKeyDown={handleCardKeyDown}
               role="button"
               tabIndex={0}
-              aria-label={`Select ${product.title} to add to cart`}
+              aria-label={`View ${product.title}`}
             >
               <FlashCardMedia
                 src={product.image}
@@ -171,7 +187,7 @@ export const FlashSaleSection = ({ products, onAddToCart, onBuyNow, onViewAllFla
                   className="flash-card__add-btn"
                   onClick={(e) => {
                     e.stopPropagation();
-                    handleCardSelect();
+                    handleClaimDeal();
                   }}
                 >
                   <ShoppingCart size={14} />

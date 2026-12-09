@@ -23,6 +23,7 @@ const MODE_LABELS = {
   buy_now: 'Buy Now',
   add_to_cart: 'Add to Cart',
   checkout: 'Checkout',
+  review: 'Write Review',
 };
 
 export const PurchaseAuthModal = ({
@@ -77,7 +78,9 @@ export const PurchaseAuthModal = ({
   const otpActionLabel =
     actionMode === 'buy_now' || actionMode === 'checkout'
       ? 'Continue to Checkout'
-      : 'Add Item to Cart';
+      : actionMode === 'review'
+        ? 'Continue to Product Review'
+        : 'Add Item to Cart';
 
   const handleSwitchTab = (tab) => {
     setActiveTab(tab);

@@ -15,6 +15,7 @@ import { Navbar } from './components/Navbar/Navbar.jsx';
 import { Home } from './pages/Home/Home.jsx';
 import { AuthPage } from './pages/AuthPage/AuthPage.jsx';
 import { AccountPage } from './pages/AccountPage/AccountPage.jsx';
+import { ProductDetailPage } from './pages/ProductDetailPage/ProductDetailPage.jsx';
 import { TrackingModal } from './components/TrackingModal/TrackingModal.jsx';
 import { CartDrawer } from './components/CartDrawer/CartDrawer.jsx';
 import { ProductQuickViewModal } from './components/ProductQuickViewModal/ProductQuickViewModal.jsx';
@@ -96,6 +97,7 @@ export const App = () => {
   const [isCartBumping, setIsCartBumping] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
   const [activePage, setActivePage] = useState(CAME_FROM_LOGIN ? 'account' : 'home');
+  const [selectedProduct, setSelectedProduct] = useState(null);
   const [accountTab, setAccountTab] = useState('manage');
   const [authMode, setAuthMode] = useState('login');
   const [currentUser, setCurrentUser] = useState(readStoredUser);
@@ -606,7 +608,39 @@ export const App = () => {
     window.location.href = `${loginOrigin}/?mode=${cleanMode}`;
   };
 
+  const handleOpenProduct = useCallback((product) => {
+    if (!product) return;
+    setSelectedProduct(product);
+    setActivePage('product');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleProductStatsUpdated = useCallback((updatedProduct) => {
+    if (!updatedProduct?.id) return;
+    setSelectedProduct((prev) =>
+      prev && prev.id === updatedProduct.id ? { ...prev, ...updatedProduct } : prev
+    );
+    setProducts((prev) =>
+      prev.map((item) =>
+        item.id === updatedProduct.id ? { ...item, ...updatedProduct } : item
+      )
+    );
+  }, []);
+
+  const handleRequireAuthForReview = useCallback((product) => {
+    openPurchaseAuthGate(
+      {
+        productId: product?.id || product?._id,
+        product,
+        quantity: 1,
+        mode: 'review',
+      },
+      'login'
+    );
+  }, []);
+
   const handleBackToStore = () => {
+    setSelectedProduct(null);
     setActivePage('home');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -644,6 +678,9 @@ export const App = () => {
     } else if (action.mode === 'buyer_hub') {
       setBuyerHubTab(action.tab || 'orders');
       setIsBuyerHubOpen(true);
+    } else if (action.mode === 'review' && action.product) {
+      setSelectedProduct(action.product);
+      setActivePage('product');
     }
   };
 
@@ -814,6 +851,30 @@ export const App = () => {
                 onBackToStore={handleBackToStore}
                 onToast={showToast}
               />
+            ) : activePage === 'product' && selectedProduct ? (
+              <ProductDetailPage
+                product={selectedProduct}
+                allProducts={products}
+                wishlist={wishlist}
+                currentUser={currentUser}
+                isBuyerAuthenticated={isBuyerAuthenticated}
+                onBackToStore={handleBackToStore}
+                onSelectCategory={(categoryName) => {
+                  setFilters({ ...INITIAL_FILTERS, category: categoryName });
+                  scrollToSection('catalog-section');
+                }}
+                onFilterByVendor={(vendorName) => {
+                  setSearchQuery(vendorName);
+                  setFilters(INITIAL_FILTERS);
+                  scrollToSection('catalog-section');
+                }}
+                onOpenProduct={handleOpenProduct}
+                onToggleWishlist={handleToggleWishlist}
+                onAddToCart={handleAddToCart}
+                onBuyNow={handleBuyNow}
+                onRequireAuthForReview={handleRequireAuthForReview}
+                onProductStatsUpdated={handleProductStatsUpdated}
+              />
             ) : (
               <Home
                 allProducts={products}
@@ -833,7 +894,8 @@ export const App = () => {
                 onToggleWishlist={handleToggleWishlist}
                 onAddToCart={handleAddToCart}
                 onBuyNow={handleBuyNow}
-                onQuickView={(product) => setQuickViewProduct(product)}
+                onOpenProduct={handleOpenProduct}
+                onQuickView={handleOpenProduct}
                 onOpenTracking={() => openTrackingModal()}
                 isCatalogLoading={isCatalogLoading}
                 catalogError={catalogError}
