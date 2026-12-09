@@ -45,8 +45,10 @@ export const HeroSection = ({
   onSelectCategory,
   onApplyQuickFilter,
   onScrollFlash,
+  onOpenProduct,
 }) => {
-  const [currentSlide, setCurrentSlide] = useState(0);
+  const [trackIndex, setTrackIndex] = useState(0);
+  const [isTransitioning, setIsTransitioning] = useState(true);
 
   const slides = useMemo(() => {
     if (!Array.isArray(products) || products.length === 0) {
@@ -55,10 +57,11 @@ export const HeroSection = ({
 
     const prioritized = [...products]
       .sort((a, b) => Number(b.isFlashSale) - Number(a.isFlashSale) || b.discount - a.discount)
-      .slice(0, 3);
+      .slice(0, 10);
 
     return prioritized.map((product, index) => ({
       id: product.id || product._id || index,
+      product,
       badge: product.isFlashSale
         ? `Flash Drop • -${product.discount}% Off`
         : `${product.category} • AI-Verified`,
@@ -76,6 +79,19 @@ export const HeroSection = ({
       theme: SLIDE_THEMES[index % SLIDE_THEMES.length],
     }));
   }, [products]);
+
+  const renderedSlides = useMemo(() => {
+    if (slides.length <= 1) return slides;
+    return [
+      ...slides,
+      {
+        ...slides[0],
+        id: `${slides[0].id}-loop-clone`,
+      },
+    ];
+  }, [slides]);
+
+  const activeDotIndex = slides.length > 0 ? trackIndex % slides.length : 0;
 
   const promoCards = useMemo(() => {
     if (!Array.isArray(products) || products.length === 0) return [];
@@ -105,25 +121,41 @@ export const HeroSection = ({
   useEffect(() => {
     if (slides.length <= 1) return undefined;
     const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % slides.length);
-    }, 5500);
+      setIsTransitioning(true);
+      setTrackIndex((prev) => (prev >= slides.length ? 1 : prev + 1));
+    }, 4000);
     return () => clearInterval(timer);
   }, [slides.length]);
 
   useEffect(() => {
-    if (currentSlide >= slides.length && slides.length > 0) {
-      setCurrentSlide(0);
+    if (trackIndex > slides.length && slides.length > 0) {
+      setIsTransitioning(false);
+      setTrackIndex(0);
     }
-  }, [currentSlide, slides.length]);
+  }, [trackIndex, slides.length]);
+
+  const handleTrackTransitionEnd = () => {
+    if (slides.length > 1 && trackIndex >= slides.length) {
+      setIsTransitioning(false);
+      setTrackIndex(0);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          setIsTransitioning(true);
+        });
+      });
+    }
+  };
 
   const handlePrev = () => {
-    if (slides.length === 0) return;
-    setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
+    if (slides.length <= 1) return;
+    setIsTransitioning(true);
+    setTrackIndex((prev) => (prev <= 0 ? slides.length - 1 : prev - 1));
   };
 
   const handleNext = () => {
-    if (slides.length === 0) return;
-    setCurrentSlide((prev) => (prev + 1) % slides.length);
+    if (slides.length <= 1) return;
+    setIsTransitioning(true);
+    setTrackIndex((prev) => (prev >= slides.length ? 1 : prev + 1));
   };
 
   if (slides.length === 0) {
@@ -165,8 +197,15 @@ export const HeroSection = ({
     <section className="hero-section">
       <div className="hero-bento">
         <div className="hero-slider">
-          <div className={`hero-slider__track hero-slider__track--${currentSlide}`}>
-            {slides.map((slide) => (
+          <div
+            className="hero-slider__track"
+            style={{
+              transform: `translateX(-${trackIndex * 100}%)`,
+              transition: isTransitioning ? 'transform 0.6s var(--ease-smooth)' : 'none',
+            }}
+            onTransitionEnd={handleTrackTransitionEnd}
+          >
+            {renderedSlides.map((slide) => (
               <div
                 key={slide.id}
                 className={`hero-slide hero-slide--${slide.theme}`}
@@ -217,7 +256,20 @@ export const HeroSection = ({
                 </div>
 
                 <div className="hero-slide__visual">
-                  <div className="hero-slide__card-float">
+                  <div
+                    className="hero-slide__card-float"
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => onOpenProduct?.(slide.product)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        onOpenProduct?.(slide.product);
+                      }
+                    }}
+                    style={{ cursor: onOpenProduct ? 'pointer' : 'default' }}
+                    aria-label={`View ${slide.title}`}
+                  >
                     <HeroMedia
                       src={slide.image}
                       alt={slide.title}
@@ -260,9 +312,12 @@ export const HeroSection = ({
                     key={slide.id}
                     type="button"
                     className={`hero-indicator ${
-                      currentSlide === idx ? 'hero-indicator--active' : ''
+                      activeDotIndex === idx ? 'hero-indicator--active' : ''
                     }`}
-                    onClick={() => setCurrentSlide(idx)}
+                    onClick={() => {
+                      setIsTransitioning(true);
+                      setTrackIndex(idx);
+                    }}
                     aria-label={`Go to slide ${idx + 1}`}
                   >
                     <span className="hero-indicator__fill" />

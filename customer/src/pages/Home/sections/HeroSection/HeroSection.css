@@ -24,10 +24,6 @@
   transition: transform 0.6s var(--ease-smooth);
 }
 
-.hero-slider__track--0 { transform: translateX(0%); }
-.hero-slider__track--1 { transform: translateX(-100%); }
-.hero-slider__track--2 { transform: translateX(-200%); }
-
 .hero-slide {
   min-width: 100%;
   padding: 38px 42px 54px;
@@ -259,13 +255,15 @@
   position: absolute;
   bottom: 18px;
   left: 42px;
+  right: 42px;
   display: flex;
   align-items: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 .hero-indicator {
-  width: 32px;
+  width: 22px;
   height: 5px;
   border-radius: var(--radius-pill);
   background-color: rgba(255, 255, 255, 0.26);
@@ -274,7 +272,7 @@
 }
 
 .hero-indicator--active {
-  width: 52px;
+  width: 38px;
 }
 
 .hero-indicator__fill {
@@ -285,7 +283,7 @@
 }
 
 .hero-indicator--active .hero-indicator__fill {
-  animation: heroProgress 5.5s linear forwards;
+  animation: heroProgress 4s linear forwards;
 }
 
 @keyframes heroProgress {

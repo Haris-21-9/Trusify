@@ -53,6 +53,7 @@ export const Home = ({
           onSelectCategory={onSelectCategory}
           onApplyQuickFilter={onApplyQuickFilter}
           onScrollFlash={() => scrollToSection('flash-sale-section')}
+          onOpenProduct={onOpenProduct || onQuickView}
         />
 
         <QuickCategories
