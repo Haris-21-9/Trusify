@@ -251,11 +251,7 @@ export const App = () => {
     };
   }, [hydrateFromBackend]);
 
-  const showToast = (message) => {
-    setToastMessage(message);
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = setTimeout(() => setToastMessage(''), 2800);
-  };
+  const showToast = () => {};
 
   const scrollToSection = (sectionId) => {
     const performScroll = () => {
@@ -764,20 +760,6 @@ export const App = () => {
 
   return (
     <div className="app-shell">
-      {toastMessage && (
-        <div className="app-toast" role="status" aria-live="polite">
-          <CheckCircle2 size={18} className="app-toast__icon" />
-          <span>{toastMessage}</span>
-          <button
-            type="button"
-            className="app-toast__close"
-            onClick={() => setToastMessage('')}
-            aria-label="Dismiss notification"
-          >
-            <X size={14} />
-          </button>
-        </div>
-      )}
 
       {activePage === 'auth' ? (
         <AuthPage

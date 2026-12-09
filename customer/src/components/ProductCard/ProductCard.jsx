@@ -23,9 +23,7 @@ export const ProductCard = ({
   const swatches = product.swatches || [];
 
   const handleCardSelect = () => {
-    if (onBuyNow) {
-      onBuyNow(product);
-    } else if (onAddToCart) {
+    if (onAddToCart) {
       onAddToCart(product);
     }
   };

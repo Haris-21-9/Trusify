@@ -379,12 +379,7 @@ export default function App() {
     };
   }, []);
 
-  const showToast = useCallback((msg) => {
-    setToastMessage(msg);
-    setTimeout(() => {
-      setToastMessage((current) => (current === msg ? '' : current));
-    }, 3400);
-  }, []);
+  const showToast = useCallback(() => {}, []);
 
   const handleNavigate = useCallback((page) => {
     const normalized = page === 'settings' ? 'store-settings' : page;
@@ -1815,13 +1810,6 @@ export default function App() {
         onCancel={() => setIsLogoutModalOpen(false)}
         onConfirmLogout={handleConfirmLogout}
       />
-
-      {toastMessage && (
-        <div className="seller-toast" role="status" aria-live="polite">
-          <span className="seller-toast-dot" />
-          <span>{toastMessage}</span>
-        </div>
-      )}
     </div>
   );
 }

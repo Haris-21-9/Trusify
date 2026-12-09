@@ -856,9 +856,7 @@ export default function App() {
     };
   }, [activePage, applyOverviewState, hasAuthToken]);
 
-  const showToast = useCallback((message, tone = 'success') => {
-    setToast({ message, tone });
-  }, []);
+  const showToast = useCallback(() => {}, []);
 
   const handleSyncBuyers = useCallback((nextBuyers, nextSummary) => {
     setBuyers(nextBuyers);
@@ -1693,15 +1691,6 @@ export default function App() {
         onConfirm={handleConfirmDeleteProduct}
       />
 
-      {toast && (
-        <div
-          className={`app-toast app-toast--${toast.tone}`}
-          role="status"
-          aria-live="polite"
-        >
-          <span>{toast.message}</span>
-        </div>
-      )}
     </div>
   );
 }

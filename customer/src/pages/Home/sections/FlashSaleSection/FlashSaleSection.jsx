@@ -106,9 +106,7 @@ export const FlashSaleSection = ({ products, onAddToCart, onBuyNow, onViewAllFla
           );
 
           const handleCardSelect = () => {
-            if (onBuyNow) {
-              onBuyNow(product);
-            } else if (onAddToCart) {
+            if (onAddToCart) {
               onAddToCart(product);
             }
           };

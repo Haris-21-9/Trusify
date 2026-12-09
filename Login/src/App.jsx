@@ -111,11 +111,7 @@ export const App = () => {
     };
   }, []);
 
-  const showToast = (message) => {
-    setToastMessage(message);
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = setTimeout(() => setToastMessage(''), 2800);
-  };
+  const showToast = () => {};
 
   const persistTokens = (token, user) => {
     try {
@@ -185,20 +181,6 @@ export const App = () => {
 
   return (
     <div className="login-app-shell">
-      {toastMessage && (
-        <div className="login-toast" role="status" aria-live="polite">
-          <CheckCircle2 size={18} className="login-toast__icon" />
-          <span>{toastMessage}</span>
-          <button
-            type="button"
-            className="login-toast__close"
-            onClick={() => setToastMessage('')}
-            aria-label="Dismiss notification"
-          >
-            <X size={14} />
-          </button>
-        </div>
-      )}
 
       <AuthPage
         initialMode={initialMode}
