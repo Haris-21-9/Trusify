@@ -858,20 +858,37 @@ const createProduct = async (req, res) => {
       .lean();
     const canonicalCategory = matchedExistingCategory?.category || cleanCategoryInput;
 
-    const computedPrice = round2(price);
     const parsedDiscount =
       discountPercent !== undefined ? Math.min(95, Math.max(0, Number(discountPercent) || 0)) : 0;
-    const computedOriginal = originalPrice
-      ? round2(originalPrice)
-      : parsedDiscount > 0 && parsedDiscount < 95
-      ? round2(computedPrice / (1 - parsedDiscount / 100))
-      : computedPrice;
-    const computedDiscount =
-      discountPercent !== undefined
-        ? parsedDiscount
-        : computedOriginal > computedPrice
-        ? Math.round(((computedOriginal - computedPrice) / computedOriginal) * 100)
-        : 0;
+    const hasOriginalPrice = originalPrice !== undefined && Number(originalPrice) > 0;
+    let computedOriginal;
+    let computedPrice;
+    let computedDiscount;
+
+    if (hasOriginalPrice) {
+      computedOriginal = round2(originalPrice);
+      if (discountPercent !== undefined) {
+        computedDiscount = parsedDiscount;
+        computedPrice =
+          parsedDiscount > 0
+            ? round2(computedOriginal * (1 - parsedDiscount / 100))
+            : round2(price);
+      } else {
+        computedPrice = round2(price);
+        if (computedOriginal < computedPrice) computedOriginal = computedPrice;
+        computedDiscount =
+          computedOriginal > computedPrice
+            ? Math.round(((computedOriginal - computedPrice) / computedOriginal) * 100)
+            : 0;
+      }
+    } else {
+      computedOriginal = round2(price);
+      computedDiscount = parsedDiscount;
+      computedPrice =
+        parsedDiscount > 0
+          ? round2(computedOriginal * (1 - parsedDiscount / 100))
+          : computedOriginal;
+    }
 
     const product = await Product.create({
       sellerId: seller._id,
@@ -953,9 +970,6 @@ const updateProduct = async (req, res) => {
       'description',
       'category',
       'subCategory',
-      'price',
-      'originalPrice',
-      'discountPercent',
       'stock',
       'sku',
       'imageUrl',
@@ -969,6 +983,44 @@ const updateProduct = async (req, res) => {
         product[field] = req.body[field];
       }
     });
+
+    const hasPriceUpdate = req.body.price !== undefined;
+    const hasOriginalUpdate = req.body.originalPrice !== undefined;
+    const hasDiscountUpdate = req.body.discountPercent !== undefined;
+
+    if (hasPriceUpdate || hasOriginalUpdate || hasDiscountUpdate) {
+      const nextDiscount = hasDiscountUpdate
+        ? Math.min(95, Math.max(0, Number(req.body.discountPercent) || 0))
+        : Math.min(95, Math.max(0, Number(product.discountPercent) || 0));
+
+      if (hasOriginalUpdate && Number(req.body.originalPrice) > 0) {
+        const nextOriginal = round2(req.body.originalPrice);
+        if (hasPriceUpdate && !hasDiscountUpdate) {
+          const nextPrice = round2(req.body.price);
+          product.price = nextPrice;
+          product.originalPrice = Math.max(nextPrice, nextOriginal);
+          product.discountPercent =
+            product.originalPrice > product.price
+              ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
+              : 0;
+        } else {
+          product.originalPrice = nextOriginal;
+          product.discountPercent = nextDiscount;
+          product.price =
+            nextDiscount > 0 ? round2(nextOriginal * (1 - nextDiscount / 100)) : nextOriginal;
+        }
+      } else {
+        const baseOriginal = hasPriceUpdate
+          ? round2(req.body.price)
+          : product.originalPrice > product.price
+          ? round2(product.originalPrice)
+          : round2(product.price);
+        product.originalPrice = baseOriginal;
+        product.discountPercent = nextDiscount;
+        product.price =
+          nextDiscount > 0 ? round2(baseOriginal * (1 - nextDiscount / 100)) : baseOriginal;
+      }
+    }
 
     await product.save();
 

@@ -105,8 +105,32 @@ export const FlashSaleSection = ({ products, onAddToCart, onBuyNow, onViewAllFla
             Math.max(0, Math.round(((totalStock - product.stockLeft) / totalStock) * 100))
           );
 
+          const handleCardSelect = () => {
+            if (onBuyNow) {
+              onBuyNow(product);
+            } else if (onAddToCart) {
+              onAddToCart(product);
+            }
+          };
+
+          const handleCardKeyDown = (e) => {
+            if (e.target !== e.currentTarget) return;
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              handleCardSelect();
+            }
+          };
+
           return (
-            <article key={product.id} className="flash-card">
+            <article
+              key={product.id}
+              className="flash-card"
+              onClick={handleCardSelect}
+              onKeyDown={handleCardKeyDown}
+              role="button"
+              tabIndex={0}
+              aria-label={`Select ${product.title} to add to cart`}
+            >
               <FlashCardMedia
                 src={product.image}
                 alt={product.title}
@@ -147,7 +171,10 @@ export const FlashSaleSection = ({ products, onAddToCart, onBuyNow, onViewAllFla
                 <button
                   type="button"
                   className="flash-card__add-btn"
-                  onClick={() => (onBuyNow ? onBuyNow(product) : onAddToCart(product))}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleCardSelect();
+                  }}
                 >
                   <ShoppingCart size={14} />
                   <span>Claim Deal</span>

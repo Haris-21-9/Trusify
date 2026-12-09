@@ -95,18 +95,25 @@ const mapDemandTag = (trend) => {
   return 'Trending';
 };
 
+const round2 = (num) => Math.round((Number(num || 0) + Number.EPSILON) * 100) / 100;
+
 const normalizeProduct = (product) => {
   const stockLeft = Number(product.stock ?? product.stockLeft ?? 0);
   const soldCount = Number(product.soldCount ?? 0);
-  const price = Number(product.price ?? 0);
-  const rawOriginalPrice = Number(product.originalPrice ?? 0);
-  const rawDiscount = Number(product.discountPercent ?? product.discount ?? 0);
+  const rawPrice = round2(product.price ?? 0);
+  const rawOriginalPrice = round2(product.originalPrice ?? 0);
+  const rawDiscount = Math.min(95, Math.max(0, Number(product.discountPercent ?? product.discount ?? 0)));
+
   const originalPrice =
-    rawOriginalPrice > price
+    rawOriginalPrice > rawPrice
       ? rawOriginalPrice
-      : rawDiscount > 0 && rawDiscount < 95 && price > 0
-      ? Math.round((price / (1 - rawDiscount / 100)) * 100) / 100
+      : rawDiscount > 0 && rawDiscount < 95 && rawPrice > 0
+      ? round2(rawPrice / (1 - rawDiscount / 100))
       : 0;
+  const price =
+    rawOriginalPrice > rawPrice && rawDiscount > 0 && rawPrice === rawOriginalPrice
+      ? round2(rawOriginalPrice * (1 - rawDiscount / 100))
+      : rawPrice;
   const computedDiscount =
     rawDiscount ||
     (originalPrice > price && originalPrice > 0

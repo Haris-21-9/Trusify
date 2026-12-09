@@ -22,8 +22,31 @@ export const ProductCard = ({
 
   const swatches = product.swatches || [];
 
+  const handleCardSelect = () => {
+    if (onBuyNow) {
+      onBuyNow(product);
+    } else if (onAddToCart) {
+      onAddToCart(product);
+    }
+  };
+
+  const handleCardKeyDown = (e) => {
+    if (e.target !== e.currentTarget) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      handleCardSelect();
+    }
+  };
+
   return (
-    <article className="product-card">
+    <article
+      className="product-card"
+      onClick={handleCardSelect}
+      onKeyDown={handleCardKeyDown}
+      role="button"
+      tabIndex={0}
+      aria-label={`Select ${product.title} to add to cart`}
+    >
       <div className="product-card__media">
         {!imgFailed ? (
           <img
@@ -65,7 +88,10 @@ export const ProductCard = ({
               className={`product-card__action-icon ${
                 isWishlisted ? 'product-card__action-icon--active' : ''
               }`}
-              onClick={() => onToggleWishlist(product.id)}
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleWishlist(product.id);
+              }}
               aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
               title="Wishlist"
             >
@@ -75,7 +101,10 @@ export const ProductCard = ({
             <button
               type="button"
               className="product-card__action-icon"
-              onClick={() => onQuickView(product)}
+              onClick={(e) => {
+                e.stopPropagation();
+                onQuickView(product);
+              }}
               aria-label={`Quick view ${product.title}`}
               title="Quick View"
             >
@@ -88,7 +117,10 @@ export const ProductCard = ({
           <button
             type="button"
             className="product-card__quick-add"
-            onClick={() => onAddToCart(product)}
+            onClick={(e) => {
+              e.stopPropagation();
+              onAddToCart(product);
+            }}
           >
             <ShoppingCart size={14} />
             <span>Add to Cart</span>
@@ -96,7 +128,10 @@ export const ProductCard = ({
           <button
             type="button"
             className="product-card__quick-buy"
-            onClick={() => (onBuyNow ? onBuyNow(product) : onAddToCart(product))}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleCardSelect();
+            }}
           >
             <Zap size={14} />
             <span>Buy Now</span>
@@ -116,14 +151,9 @@ export const ProductCard = ({
           </span>
         </div>
 
-        <button
-          type="button"
-          className="product-card__title-btn"
-          onClick={() => onQuickView(product)}
-          title={product.title}
-        >
+        <h3 className="product-card__title-btn" title={product.title}>
           {product.title}
-        </button>
+        </h3>
 
         <div className="product-card__trust-line">
           <span className="product-card__sentiment">

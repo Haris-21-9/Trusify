@@ -59,11 +59,13 @@ const mapBackendProduct = (p) => ({
   name: p.title || p.name || '',
   category: p.category || 'General',
   price: Number(p.price || 0),
+  originalPrice: Number(p.originalPrice || p.price || 0),
   discountPercent: Number(p.discountPercent || 0),
   stock: Number(p.stock || 0),
   maxStock: Math.max(50, Number(p.stock || 0)),
   sold30d: Number(p.soldCount || 0),
   rating: Number(p.rating || 0),
+  isFlashSale: Boolean(p.isFlashSale),
   isActive: p.isActive !== false,
   imageUrl: p.imageUrl || '',
   demandPrediction: p.demandPrediction || null,
@@ -1248,6 +1250,7 @@ export default function App() {
         sku: payload.sku,
         category: payload.category,
         price: payload.price,
+        originalPrice: payload.originalPrice,
         discountPercent: payload.discountPercent,
         stock: payload.stock,
         imageUrl: payload.imageUrl,
@@ -1282,7 +1285,13 @@ export default function App() {
 
     if (target?.isRemote) {
       try {
-        await updateSellerProduct(productId, updates);
+        const res = await updateSellerProduct(productId, updates);
+        if (res?.product) {
+          const mapped = mapBackendProduct(res.product);
+          setProducts((prev) =>
+            prev.map((item) => (item._id === productId ? mapped : item))
+          );
+        }
         await refreshSellerNotifications();
       } catch {
         // Ignore network error

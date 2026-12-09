@@ -130,12 +130,15 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transition: transform 0.25s var(--ease-smooth), box-shadow 0.25s var(--ease-smooth);
+  cursor: pointer;
+  transition: transform 0.25s var(--ease-smooth), box-shadow 0.25s var(--ease-smooth),
+    border-color 0.2s ease;
 }
 
 .flash-card:hover {
   transform: translateY(-4px);
   box-shadow: var(--shadow-sm);
+  border-color: rgba(255, 90, 31, 0.35);
 }
 
 .flash-card__media {

@@ -5,6 +5,7 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  cursor: pointer;
   transition: transform 0.28s var(--ease-smooth), box-shadow 0.28s var(--ease-smooth),
     border-color 0.28s ease;
   opacity: 0;
@@ -344,10 +345,10 @@
 }
 
 @media (hover: none) {
-  .product-card__quick-add {
+  .product-card__quick-actions {
     position: static;
     opacity: 1;
     transform: none;
-    margin: 0 14px 12px;
+    margin: 0 10px 10px;
   }
 }

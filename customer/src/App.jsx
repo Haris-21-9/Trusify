@@ -195,7 +195,24 @@ export const App = () => {
 
     if (catalogRes.status === 'fulfilled' && catalogRes.value) {
       if (Array.isArray(catalogRes.value.products)) {
-        setProducts(catalogRes.value.products);
+        const freshProducts = catalogRes.value.products;
+        setProducts(freshProducts);
+        const byId = new Map(freshProducts.map((p) => [String(p.id || p._id), p]));
+        setCart((prevCart) =>
+          prevCart.map((item) => {
+            const latest = byId.get(String(item.id || item._id));
+            if (!latest) return item;
+            return {
+              ...item,
+              title: latest.title,
+              price: latest.price,
+              originalPrice: latest.originalPrice,
+              discount: latest.discount,
+              image: latest.image,
+              vendorName: latest.vendorName,
+            };
+          })
+        );
       }
       if (Array.isArray(catalogRes.value.categories)) {
         setServerCategories(catalogRes.value.categories);
@@ -525,12 +542,16 @@ export const App = () => {
 
   const cartSavings = useMemo(
     () =>
-      cart.reduce((sum, item) => {
-        const diff = item.originalPrice
-          ? Math.max(0, item.originalPrice - item.price)
-          : 0;
-        return sum + diff * item.quantity;
-      }, 0),
+      Math.round(
+        (cart.reduce((sum, item) => {
+          const diff = item.originalPrice
+            ? Math.max(0, Number(item.originalPrice) - Number(item.price))
+            : 0;
+          return sum + diff * item.quantity;
+        }, 0) +
+          Number.EPSILON) *
+          100
+      ) / 100,
     [cart]
   );
 

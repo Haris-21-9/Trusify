@@ -329,19 +329,29 @@ export default function ManageProducts({
     setBrokenImages((prev) => ({ ...prev, [productId]: true }));
   };
 
+  const round2 = (num) => Math.round((Number(num) + Number.EPSILON) * 100) / 100;
+
+  const getProductUnitPrice = (product) =>
+    product.originalPrice > product.price ? Number(product.originalPrice) : Number(product.price || 0);
+
   const startInlineEdit = (product) => {
     setEditingId(product._id);
-    setEditPrice(String(product.price));
+    setEditPrice(String(getProductUnitPrice(product)));
     setEditDiscount(String(product.discountPercent));
     setEditStock(String(product.stock));
   };
 
   const saveInlineEdit = (productId) => {
-    const parsedPrice = Math.max(1, parseFloat(editPrice) || 1);
+    const parsedUnitPrice = round2(Math.max(1, parseFloat(editPrice) || 1));
     const parsedDiscount = Math.min(80, Math.max(0, parseInt(editDiscount, 10) || 0));
     const parsedStock = Math.max(0, parseInt(editStock, 10) || 0);
+    const computedFinalPrice =
+      parsedDiscount > 0
+        ? round2(parsedUnitPrice * (1 - parsedDiscount / 100))
+        : parsedUnitPrice;
     onUpdateProduct(productId, {
-      price: parsedPrice,
+      price: computedFinalPrice,
+      originalPrice: parsedUnitPrice,
       discountPercent: parsedDiscount,
       stock: parsedStock,
     });
@@ -360,12 +370,18 @@ export default function ManageProducts({
       return;
     }
 
+    const unitPrice = round2(Math.max(1, parseFloat(newProduct.price) || 1));
+    const discountPct = Math.min(80, Math.max(0, parseInt(newProduct.discountPercent, 10) || 0));
+    const finalPrice =
+      discountPct > 0 ? round2(unitPrice * (1 - discountPct / 100)) : unitPrice;
+
     onAddProduct({
       name: newProduct.name.trim(),
       sku: newProduct.sku.trim().toUpperCase(),
       category: resolvedCategory,
-      price: Math.max(1, parseFloat(newProduct.price) || 1),
-      discountPercent: Math.min(80, Math.max(0, parseInt(newProduct.discountPercent, 10) || 0)),
+      price: finalPrice,
+      originalPrice: unitPrice,
+      discountPercent: discountPct,
       stock: Math.max(0, parseInt(newProduct.stock, 10) || 0),
       imageUrl: newProduct.imageUrl.trim(),
       isFlashSale: Boolean(newProduct.isFlashSale),
@@ -459,7 +475,11 @@ export default function ManageProducts({
             <tbody>
               {filteredProducts.map((product) => {
                 const isEditing = editingId === product._id;
-                const finalPrice = product.price * (1 - product.discountPercent / 100);
+                const unitPrice = getProductUnitPrice(product);
+                const finalPrice =
+                  product.discountPercent > 0
+                    ? round2(unitPrice * (1 - product.discountPercent / 100))
+                    : unitPrice;
                 const stockTone = getStockTone(product.stock);
                 const showFallback = !product.imageUrl || brokenImages[product._id];
 
@@ -533,7 +553,7 @@ export default function ManageProducts({
                           </span>
                           {product.discountPercent > 0 ? (
                             <span className="discount-meta tabular-nums">
-                              <s>PKR {product.price.toFixed(2)}</s> · {product.discountPercent}% off
+                              <s>PKR {unitPrice.toFixed(2)}</s> · {product.discountPercent}% off
                             </span>
                           ) : (
                             <span className="no-discount-meta">Standard price</span>
@@ -983,6 +1003,27 @@ export default function ManageProducts({
                   />
                 </div>
               </div>
+
+              {Number(newProduct.price) > 0 && (
+                <p
+                  className="tabular-nums"
+                  style={{
+                    margin: '6px 0 0',
+                    fontSize: '0.8rem',
+                    fontWeight: 600,
+                    color: '#059669',
+                  }}
+                >
+                  Customer Price After {Math.min(80, Math.max(0, parseInt(newProduct.discountPercent, 10) || 0))}% Off:{' '}
+                  <strong>
+                    PKR{' '}
+                    {round2(
+                      Math.max(1, parseFloat(newProduct.price) || 1) *
+                        (1 - Math.min(80, Math.max(0, parseInt(newProduct.discountPercent, 10) || 0)) / 100)
+                    ).toFixed(2)}
+                  </strong>
+                </p>
+              )}
 
               {formError && <p className="drawer-form-error">{formError}</p>}
 
