@@ -63,29 +63,49 @@ const connectDB = async ({ exitOnFailure = true } = {}) => {
 
   mongoose.set('strictQuery', true);
 
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const mongoOptions = {
+    serverSelectionTimeoutMS: 8000,
+    connectTimeoutMS: 8000,
+    socketTimeoutMS: 20000,
+    maxPoolSize: 5,
+    family: 4,
+  };
+
   if (primaryUri) {
-    try {
-      const conn = await mongoose.connect(primaryUri, {
-        serverSelectionTimeoutMS: 8000,
-      });
-      console.log(`[MongoDB] Connected: ${conn.connection.host} (db: ${conn.connection.name})`);
-      await cleanupLegacyIndexes(conn);
-      return conn;
-    } catch (primaryError) {
-      atlasFailure = primaryError.message;
-      console.warn(`[MongoDB] Primary URI unavailable (${primaryError.message}). Trying fallback...`);
-      if (primaryUri.startsWith('mongodb+srv://')) {
-        try {
-          const directUri = await resolveSrvToStandardUri(primaryUri);
-          const conn = await mongoose.connect(directUri, {
-            serverSelectionTimeoutMS: 8000,
-          });
-          console.log(`[MongoDB] Connected via SRV seed list: ${conn.connection.host} (db: ${conn.connection.name})`);
-          await cleanupLegacyIndexes(conn);
-          return conn;
-        } catch (srvFallbackError) {
-          atlasFailure = srvFallbackError.message;
-          console.warn(`[MongoDB] SRV seed-list fallback failed (${srvFallbackError.message}). Trying local fallback...`);
+    for (let attempt = 1; attempt <= 2; attempt += 1) {
+      try {
+        if (mongoose.connection.readyState !== 0 && mongoose.connection.readyState !== 1) {
+          await mongoose.disconnect().catch(() => {});
+        }
+        const conn = await mongoose.connect(primaryUri, mongoOptions);
+        console.log(`[MongoDB] Connected: ${conn.connection.host} (db: ${conn.connection.name})`);
+        await cleanupLegacyIndexes(conn);
+        return conn;
+      } catch (primaryError) {
+        atlasFailure = primaryError.message;
+        console.warn(
+          `[MongoDB] Primary URI attempt ${attempt} unavailable (${primaryError.message}).`
+        );
+        if (primaryUri.startsWith('mongodb+srv://')) {
+          try {
+            await mongoose.disconnect().catch(() => {});
+            const directUri = await resolveSrvToStandardUri(primaryUri);
+            const conn = await mongoose.connect(directUri, mongoOptions);
+            console.log(
+              `[MongoDB] Connected via SRV seed list: ${conn.connection.host} (db: ${conn.connection.name})`
+            );
+            await cleanupLegacyIndexes(conn);
+            return conn;
+          } catch (srvFallbackError) {
+            atlasFailure = srvFallbackError.message;
+            console.warn(
+              `[MongoDB] SRV seed-list fallback failed (${srvFallbackError.message}).`
+            );
+          }
+        }
+        if (attempt < 2) {
+          await sleep(450);
         }
       }
     }

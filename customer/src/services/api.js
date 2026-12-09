@@ -29,13 +29,13 @@ const getStoredToken = () => {
   }
 };
 
-const TRANSIENT_PROXY_STATUSES = new Set([500, 502, 504]);
+const TRANSIENT_PROXY_STATUSES = new Set([500, 502, 503, 504]);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const requestJson = async (path, options = {}) => {
   const token = getStoredToken();
   const method = (options.method || 'GET').toUpperCase();
-  const maxAttempts = method === 'GET' ? 2 : 1;
+  const maxAttempts = method === 'GET' ? 3 : 1;
   const headers = {
     'Content-Type': 'application/json',
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -54,11 +54,11 @@ const requestJson = async (path, options = {}) => {
       const contentType = response.headers.get('content-type') || '';
 
       if (!response.ok) {
-        const isProxyFailure =
+        const isTransientGetError =
           TRANSIENT_PROXY_STATUSES.has(response.status) &&
-          !contentType.includes('application/json');
-        if (attempt < maxAttempts && isProxyFailure) {
-          await sleep(500);
+          (!contentType.includes('application/json') || response.status === 503);
+        if (attempt < maxAttempts && isTransientGetError) {
+          await sleep(650 * attempt);
           continue;
         }
         const errorBody = await response.json().catch(() => ({}));
