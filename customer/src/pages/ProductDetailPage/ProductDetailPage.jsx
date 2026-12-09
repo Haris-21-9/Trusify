@@ -20,6 +20,7 @@ import {
   MessageSquare,
   Send,
   AlertCircle,
+  Flame,
 } from 'lucide-react';
 import { fetchProductDetails, submitCustomerReview } from '../../services/api.js';
 import { formatPKR } from '../../utils/formatters.js';
@@ -325,6 +326,17 @@ export const ProductDetailPage = ({
               </div>
             )}
 
+            <div className="pdp-top-meta">
+              <span className="pdp-category-pill">{activeProduct.category}</span>
+              <span className="pdp-sku-text">SKU: {activeProduct.sku || `TRS-${activeProduct.id}`}</span>
+              {activeProduct.demandTag && (
+                <span className="pdp-demand-pill">
+                  <Flame size={12} />
+                  <span>{activeProduct.demandTag}</span>
+                </span>
+              )}
+            </div>
+
             <div className="pdp-title-row">
               <h1 className="pdp-title">{activeProduct.title}</h1>
               <div className="pdp-title-actions">
@@ -389,20 +401,26 @@ export const ProductDetailPage = ({
             </div>
 
             <div className="pdp-price-block">
-              <div className="pdp-price-main">{formatPKR(activeProduct.price)}</div>
-              {activeProduct.originalPrice > activeProduct.price && (
-                <div className="pdp-price-sub">
+              <div className="pdp-price-row">
+                <span
+                  className={`pdp-price-main ${
+                    activeProduct.isFlashSale ? 'pdp-price-main--flash' : ''
+                  }`}
+                >
+                  {formatPKR(activeProduct.price)}
+                </span>
+                {activeProduct.originalPrice > activeProduct.price && (
                   <span className="pdp-price-orig">
                     {formatPKR(activeProduct.originalPrice)}
                   </span>
-                  {activeProduct.discount > 0 && (
-                    <span className="pdp-price-pct">-{activeProduct.discount}%</span>
-                  )}
-                  {savings > 0 && (
-                    <span className="pdp-price-save">Save {formatPKR(savings)}</span>
-                  )}
-                </div>
-              )}
+                )}
+                {activeProduct.discount > 0 && (
+                  <span className="pdp-price-pct">-{activeProduct.discount}% OFF</span>
+                )}
+                {savings > 0 && (
+                  <span className="pdp-price-save">Save {formatPKR(savings)}</span>
+                )}
+              </div>
             </div>
 
             <div className="pdp-option-block">
@@ -454,21 +472,21 @@ export const ProductDetailPage = ({
             <div className="pdp-cta-row">
               <button
                 type="button"
-                className="pdp-btn-buy"
-                disabled={stockLeft === 0}
-                onClick={() => onBuyNow?.(activeProduct, quantity)}
-              >
-                <Zap size={16} />
-                <span>Buy Now</span>
-              </button>
-              <button
-                type="button"
                 className="pdp-btn-cart"
                 disabled={stockLeft === 0}
                 onClick={() => onAddToCart?.(activeProduct, quantity)}
               >
                 <ShoppingCart size={16} />
                 <span>Add to Cart</span>
+              </button>
+              <button
+                type="button"
+                className="pdp-btn-buy"
+                disabled={stockLeft === 0}
+                onClick={() => onBuyNow?.(activeProduct, quantity)}
+              >
+                <Zap size={16} />
+                <span>Buy Now — {formatPKR(activeProduct.price * quantity)}</span>
               </button>
             </div>
           </div>
