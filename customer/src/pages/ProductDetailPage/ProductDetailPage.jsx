@@ -357,7 +357,7 @@ export const ProductDetailPage = ({
               >
                 <span className="pdp-stars-row">{renderStars(displayRating, 14)}</span>
                 <span className="pdp-rating-text">
-                  Ratings {totalReviews}
+                  {displayRating.toFixed(1)} · Ratings ({totalReviews})
                 </span>
               </button>
 

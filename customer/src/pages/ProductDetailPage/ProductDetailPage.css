@@ -900,7 +900,6 @@
 .pdp-reviews-list {
   display: flex;
   flex-direction: column;
-  divide-y: 1px solid var(--border-subtle);
 }
 
 .pdp-reviews-empty {
