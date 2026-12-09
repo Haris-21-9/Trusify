@@ -50,21 +50,31 @@ export const HeroSection = ({
   const [trackIndex, setTrackIndex] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(true);
 
+  const newestProducts = useMemo(() => {
+    if (!Array.isArray(products) || products.length === 0) return [];
+    return [...products].sort((a, b) => {
+      const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+      const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+      if (timeB !== timeA) return timeB - timeA;
+      return Number(b.isFlashSale) - Number(a.isFlashSale) || b.discount - a.discount;
+    });
+  }, [products]);
+
   const slides = useMemo(() => {
-    if (!Array.isArray(products) || products.length === 0) {
+    if (newestProducts.length === 0) {
       return [];
     }
 
-    const prioritized = [...products]
-      .sort((a, b) => Number(b.isFlashSale) - Number(a.isFlashSale) || b.discount - a.discount)
-      .slice(0, 10);
+    const prioritized = newestProducts.slice(0, 10);
 
     return prioritized.map((product, index) => ({
       id: product.id || product._id || index,
       product,
       badge: product.isFlashSale
         ? `Flash Drop • -${product.discount}% Off`
-        : `${product.category} • AI-Verified`,
+        : product.discount > 0
+          ? `New Arrival • -${product.discount}% Off`
+          : `${product.category} • AI-Verified`,
       title: product.title,
       subtitle:
         product.description ||
@@ -78,7 +88,7 @@ export const HeroSection = ({
       image: product.image,
       theme: SLIDE_THEMES[index % SLIDE_THEMES.length],
     }));
-  }, [products]);
+  }, [newestProducts]);
 
   const renderedSlides = useMemo(() => {
     if (slides.length <= 1) return slides;
@@ -94,10 +104,10 @@ export const HeroSection = ({
   const activeDotIndex = slides.length > 0 ? trackIndex % slides.length : 0;
 
   const promoPool = useMemo(() => {
-    if (!Array.isArray(products) || products.length === 0) return [];
+    if (newestProducts.length === 0) return [];
     const seenIds = new Set();
     const picks = [];
-    for (const product of products) {
+    for (const product of newestProducts) {
       const pid = String(product.id || product._id || '');
       if (!pid || seenIds.has(pid)) continue;
       seenIds.add(pid);
@@ -117,7 +127,7 @@ export const HeroSection = ({
       tone: PROMO_TONES[idx % PROMO_TONES.length],
       image: product.image,
     }));
-  }, [products]);
+  }, [newestProducts]);
 
   const promoCards = useMemo(() => {
     if (promoPool.length <= 2) return promoPool;

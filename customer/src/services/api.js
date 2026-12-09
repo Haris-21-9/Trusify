@@ -152,6 +152,7 @@ const normalizeProduct = (product) => {
     demandTag: product.demandTag || mapDemandTag(product.demandPrediction?.trend),
     longevityPrediction: product.longevityPrediction || null,
     swatches: Array.isArray(product.swatches) ? product.swatches : [],
+    createdAt: product.createdAt || null,
   };
 };
 
