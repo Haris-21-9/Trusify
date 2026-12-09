@@ -25,6 +25,7 @@
 }
 
 .hero-slide {
+  flex: 0 0 100%;
   min-width: 100%;
   padding: 38px 42px 54px;
   display: grid;
@@ -312,11 +313,13 @@
     border-color 0.25s ease;
 }
 
-.hero-promo-card--warm {
+.hero-promo-card--warm,
+.hero-promo-card--orange {
   background: linear-gradient(135deg, #FFF7ED 0%, #FFFFFF 100%);
 }
 
-.hero-promo-card--mint {
+.hero-promo-card--mint,
+.hero-promo-card--emerald {
   background: linear-gradient(135deg, #ECFDF5 0%, #FFFFFF 100%);
 }
 
@@ -340,15 +343,20 @@
   color: var(--brand-orange);
 }
 
-.hero-promo-card--mint .hero-promo-card__eyebrow {
+.hero-promo-card--mint .hero-promo-card__eyebrow,
+.hero-promo-card--emerald .hero-promo-card__eyebrow {
   color: var(--trust-emerald-dark);
 }
 
 .hero-promo-card__title {
-  font-size: 1.05rem;
+  font-size: 1.02rem;
   font-weight: 800;
   color: var(--text-primary);
   line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .hero-promo-card__sub {

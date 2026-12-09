@@ -93,30 +93,38 @@ export const HeroSection = ({
 
   const activeDotIndex = slides.length > 0 ? trackIndex % slides.length : 0;
 
-  const promoCards = useMemo(() => {
+  const promoPool = useMemo(() => {
     if (!Array.isArray(products) || products.length === 0) return [];
-    const seenCategories = new Set();
+    const seenIds = new Set();
     const picks = [];
     for (const product of products) {
-      if (!seenCategories.has(product.category)) {
-        seenCategories.add(product.category);
-        picks.push(product);
-      }
-      if (picks.length === 2) break;
+      const pid = String(product.id || product._id || '');
+      if (!pid || seenIds.has(pid)) continue;
+      seenIds.add(pid);
+      picks.push(product);
+      if (picks.length === 10) break;
     }
 
     return picks.map((product, idx) => ({
       id: `promo-${product.id || idx}`,
+      product,
       eyebrow:
         product.discount > 0 ? `Up to ${product.discount}% Off` : `${product.aiSentiment}% AI Trust`,
-      title: product.category,
-      subtitle: product.vendorName,
+      title: product.title,
+      subtitle: `${product.category} • ${product.vendorName}`,
       filterType: 'category',
       value: product.category,
       tone: PROMO_TONES[idx % PROMO_TONES.length],
       image: product.image,
     }));
   }, [products]);
+
+  const promoCards = useMemo(() => {
+    if (promoPool.length <= 2) return promoPool;
+    const firstIdx = (activeDotIndex * 2) % promoPool.length;
+    const secondIdx = (firstIdx + 1) % promoPool.length;
+    return [promoPool[firstIdx], promoPool[secondIdx]];
+  }, [promoPool, activeDotIndex]);
 
   useEffect(() => {
     if (slides.length <= 1) return undefined;
@@ -134,7 +142,8 @@ export const HeroSection = ({
     }
   }, [trackIndex, slides.length]);
 
-  const handleTrackTransitionEnd = () => {
+  const handleTrackTransitionEnd = (e) => {
+    if (e.target !== e.currentTarget) return;
     if (slides.length > 1 && trackIndex >= slides.length) {
       setIsTransitioning(false);
       setTrackIndex(0);
@@ -335,7 +344,7 @@ export const HeroSection = ({
                 key={card.id}
                 type="button"
                 className={`hero-promo-card hero-promo-card--${card.tone}`}
-                onClick={() => onApplyQuickFilter(card)}
+                onClick={() => (onOpenProduct ? onOpenProduct(card.product) : onApplyQuickFilter(card))}
               >
                 <div className="hero-promo-card__copy">
                   <span className="hero-promo-card__eyebrow">{card.eyebrow}</span>
