@@ -57,6 +57,7 @@
   background-color: var(--brand-orange-soft);
   padding: 3px 8px;
   border-radius: var(--radius-pill);
+  animation: livePulse 2s ease-in-out infinite;
 }
 
 .flash-countdown {
@@ -108,9 +109,17 @@
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+.flash-section__all-btn svg {
+  transition: transform 0.2s var(--ease-smooth);
+}
+
 .flash-section__all-btn:hover {
   background-color: var(--brand-orange);
   color: var(--text-inverse);
+}
+
+.flash-section__all-btn:hover svg {
+  transform: translateX(3px);
 }
 
 .flash-section__rail {
@@ -131,14 +140,27 @@
   display: flex;
   flex-direction: column;
   cursor: pointer;
-  transition: transform 0.25s var(--ease-smooth), box-shadow 0.25s var(--ease-smooth),
-    border-color 0.2s ease;
+  opacity: 0;
+  animation: cardReveal 0.48s var(--ease-smooth) forwards;
+  transition: transform 0.28s var(--ease-smooth), box-shadow 0.28s var(--ease-smooth),
+    border-color 0.22s ease;
 }
 
+.flash-card:nth-child(1) { animation-delay: 0.04s; }
+.flash-card:nth-child(2) { animation-delay: 0.09s; }
+.flash-card:nth-child(3) { animation-delay: 0.14s; }
+.flash-card:nth-child(4) { animation-delay: 0.19s; }
+.flash-card:nth-child(5) { animation-delay: 0.24s; }
+.flash-card:nth-child(n+6) { animation-delay: 0.29s; }
+
 .flash-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-sm);
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-md);
   border-color: rgba(255, 90, 31, 0.35);
+}
+
+.flash-card:active {
+  transform: translateY(-1px) scale(0.992);
 }
 
 .flash-card__media {
@@ -146,6 +168,26 @@
   aspect-ratio: 16 / 11;
   background-color: var(--bg-surface-muted);
   overflow: hidden;
+}
+
+.flash-card__media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.24) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: translateX(-140%) skewX(-20deg);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.flash-card:hover .flash-card__media::after {
+  animation: sheenSweep 0.75s var(--ease-smooth);
 }
 
 .flash-card__img {

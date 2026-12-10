@@ -74,12 +74,13 @@
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: var(--radius-lg);
   padding: 20px;
-  transition: transform 0.25s var(--ease-smooth), border-color 0.25s ease;
+  transition: transform 0.28s var(--ease-smooth), border-color 0.25s ease, background-color 0.25s ease;
 }
 
 .ai-trust__card:hover {
   transform: translateY(-4px);
   border-color: rgba(16, 185, 129, 0.45);
+  background-color: rgba(255, 255, 255, 0.09);
 }
 
 .ai-trust__card-icon {
@@ -92,6 +93,11 @@
   align-items: center;
   justify-content: center;
   margin-bottom: 12px;
+  transition: transform 0.28s var(--ease-smooth);
+}
+
+.ai-trust__card:hover .ai-trust__card-icon {
+  transform: scale(1.08);
 }
 
 .ai-trust__card-title {
@@ -142,6 +148,14 @@
   flex-direction: column;
   gap: 12px;
   box-shadow: var(--shadow-xs);
+  transition: transform 0.28s var(--ease-smooth), box-shadow 0.28s var(--ease-smooth),
+    border-color 0.22s ease;
+}
+
+.review-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+  border-color: rgba(255, 90, 31, 0.28);
 }
 
 .review-card__top {

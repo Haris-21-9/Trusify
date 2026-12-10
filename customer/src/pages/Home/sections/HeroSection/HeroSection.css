@@ -143,9 +143,17 @@
   transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
+.hero-slide__cta svg {
+  transition: transform 0.22s var(--ease-smooth);
+}
+
 .hero-slide__cta:hover {
   background-color: var(--brand-orange-hover);
   transform: translateY(-2px);
+}
+
+.hero-slide__cta:hover svg {
+  transform: translateX(3px);
 }
 
 .hero-slide__secondary-cta {
@@ -377,6 +385,14 @@
   font-size: 0.8rem;
   font-weight: 700;
   color: var(--text-primary);
+}
+
+.hero-promo-card__link svg {
+  transition: transform 0.22s var(--ease-smooth);
+}
+
+.hero-promo-card:hover .hero-promo-card__link svg {
+  transform: translate(2px, -2px);
 }
 
 .hero-promo-card__thumb {

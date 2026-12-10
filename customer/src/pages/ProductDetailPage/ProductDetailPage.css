@@ -94,6 +94,12 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  animation: subtleScaleIn 0.3s var(--ease-smooth);
+  transition: transform 0.45s var(--ease-smooth);
+}
+
+.pdp-gallery__stage:hover .pdp-gallery__img {
+  transform: scale(1.04);
 }
 
 .pdp-gallery__fallback {
@@ -142,10 +148,17 @@
   align-items: center;
   justify-content: center;
   background-color: var(--bg-surface-muted);
+  transition: transform 0.18s var(--ease-smooth), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pdp-gallery__thumb:hover {
+  transform: translateY(-2px);
+  border-color: var(--brand-orange);
 }
 
 .pdp-gallery__thumb--active {
   border-color: var(--brand-orange);
+  box-shadow: 0 0 0 2px rgba(255, 90, 31, 0.16);
 }
 
 .pdp-gallery__thumb img {
@@ -545,10 +558,16 @@
   cursor: not-allowed;
 }
 
+.pdp-btn-cart:active:not(:disabled),
+.pdp-btn-buy:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
 .pdp-sidebar {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  animation: fadeUp 0.45s var(--ease-smooth) 0.08s backwards;
 }
 
 .pdp-side-box {
@@ -700,6 +719,7 @@
   flex-direction: column;
   gap: 16px;
   box-shadow: var(--shadow-xs);
+  animation: fadeUp 0.45s var(--ease-smooth) 0.12s backwards;
 }
 
 .pdp-section-title {
@@ -874,6 +894,11 @@
 .pdp-star-pick-btn {
   color: #CBD5E1;
   padding: 2px;
+  transition: transform 0.15s var(--ease-smooth), color 0.15s ease;
+}
+
+.pdp-star-pick-btn:hover {
+  transform: scale(1.18);
 }
 
 .pdp-star-pick-btn--active {
@@ -968,6 +993,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
+  animation: fadeUp 0.35s var(--ease-smooth) backwards;
 }
 
 .pdp-review-item__top {
