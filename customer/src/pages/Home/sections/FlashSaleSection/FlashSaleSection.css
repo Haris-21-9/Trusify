@@ -309,24 +309,104 @@
 
 @media (max-width: 600px) {
   .flash-section {
-    padding: 14px;
+    margin-top: 16px;
+    padding: 12px;
+    border-radius: var(--radius-lg);
   }
 
-  .flash-section__rail {
-    grid-auto-columns: minmax(168px, 47%);
+  .flash-section__header {
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    gap: 8px;
+  }
+
+  .flash-section__title-wrap {
     gap: 10px;
   }
 
+  .flash-section__icon-pill {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+  }
+
+  .flash-section__title {
+    font-size: 1rem;
+  }
+
+  .flash-countdown__label {
+    display: none;
+  }
+
+  .flash-countdown__box {
+    min-width: 24px;
+    padding: 3px 5px;
+    font-size: 0.7rem;
+  }
+
+  .flash-section__all-btn {
+    padding: 5px 10px;
+    font-size: 0.72rem;
+  }
+
+  .flash-section__rail {
+    grid-auto-columns: minmax(126px, 38%);
+    gap: 8px;
+  }
+
+  .flash-card {
+    border-radius: var(--radius-sm);
+  }
+
+  .flash-card__media {
+    aspect-ratio: 1 / 1;
+  }
+
+  .flash-card__badge {
+    font-size: 0.62rem;
+    padding: 2px 6px;
+    top: 6px;
+    left: 6px;
+  }
+
   .flash-card__body {
-    padding: 9px;
-    gap: 5px;
+    padding: 7px 8px 8px;
+    gap: 4px;
+  }
+
+  .flash-card__trust {
+    display: none;
+  }
+
+  .flash-card__title {
+    font-size: 0.72rem;
+    line-height: 1.25;
+    min-height: 2.5em;
+  }
+
+  .flash-card__pricing {
+    gap: 4px;
+    flex-wrap: wrap;
   }
 
   .flash-card__price {
-    font-size: 0.84rem;
+    font-size: 0.82rem;
   }
 
   .flash-card__orig {
-    font-size: 0.66rem;
+    font-size: 0.64rem;
+  }
+
+  .flash-card__progress {
+    height: 5px;
+  }
+
+  .flash-card__stock-meta {
+    font-size: 0.6rem;
+  }
+
+  .flash-card__add-btn {
+    padding: 5px 6px;
+    font-size: 0.68rem;
   }
 }

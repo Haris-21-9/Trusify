@@ -97,3 +97,16 @@
   color: var(--text-inverse);
   border-color: var(--bg-dark);
 }
+
+@media (max-width: 720px) {
+  .quick-cats {
+    margin-top: 14px;
+    margin-bottom: 14px;
+    gap: 10px;
+  }
+
+  .quick-pill {
+    padding: 7px 12px;
+    font-size: 0.75rem;
+  }
+}

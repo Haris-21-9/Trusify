@@ -433,8 +433,45 @@
 }
 
 @media (max-width: 540px) {
+  .catalog-section {
+    margin-top: 16px;
+  }
+
+  .catalog-layout {
+    gap: 12px;
+  }
+
+  .facet-sidebar {
+    padding: 12px;
+    gap: 12px;
+    border-radius: var(--radius-lg);
+  }
+
   .facet-cat-list {
-    grid-template-columns: 1fr;
+    display: flex;
+    overflow-x: auto;
+    gap: 6px;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .facet-cat-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .facet-cat-item {
+    flex-shrink: 0;
+    padding: 6px 10px;
+    font-size: 0.74rem;
+  }
+
+  .catalog-toolbar {
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+  }
+
+  .catalog-toolbar__title {
+    font-size: 0.96rem;
   }
 
   .catalog-grid {
