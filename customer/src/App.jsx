@@ -23,6 +23,7 @@ import { PurchaseAuthModal } from './components/PurchaseAuthModal/PurchaseAuthMo
 import { BuyerHubModal } from './components/BuyerHubModal/BuyerHubModal.jsx';
 import { TcsTrackingDrawer } from './components/TcsTrackingDrawer/TcsTrackingDrawer.jsx';
 import { Footer } from './components/Footer/Footer.jsx';
+import { useScrollRevealObserver } from './hooks/useScrollRevealObserver.js';
 
 const INITIAL_FILTERS = {
   category: '',
@@ -111,6 +112,8 @@ export const App = () => {
   const [isCatalogLoading, setIsCatalogLoading] = useState(true);
   const [catalogError, setCatalogError] = useState('');
   const toastTimerRef = useRef(null);
+
+  useScrollRevealObserver(`${activePage}-${products.length}-${selectedProduct?.id || ''}`);
 
   useEffect(() => {
     if (!buyerToken) return;

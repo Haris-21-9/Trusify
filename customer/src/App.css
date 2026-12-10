@@ -287,6 +287,43 @@ img {
   }
 }
 
+/* Webflow-Style Bidirectional Scroll Reveal (Up & Down) */
+[data-wf-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 34px, 0) scale(0.985);
+  transition:
+    opacity 0.72s cubic-bezier(0.16, 1, 0.3, 1) var(--wf-delay, 0ms),
+    transform 0.84s cubic-bezier(0.16, 1, 0.3, 1) var(--wf-delay, 0ms),
+    box-shadow 0.28s var(--ease-smooth),
+    border-color 0.25s ease;
+  will-change: opacity, transform;
+}
+
+[data-wf-reveal][data-wf-dir="up"] {
+  transform: translate3d(0, -28px, 0) scale(0.985);
+}
+
+[data-wf-reveal="fade"] {
+  transform: translate3d(0, 18px, 0);
+}
+
+[data-wf-reveal="fade"][data-wf-dir="up"] {
+  transform: translate3d(0, -18px, 0);
+}
+
+[data-wf-reveal][data-wf-visible="true"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-wf-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

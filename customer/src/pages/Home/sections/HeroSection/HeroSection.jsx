@@ -181,7 +181,7 @@ export const HeroSection = ({
     return (
       <section className="hero-section">
         <div className="hero-bento">
-          <div className="hero-slider">
+          <div className="hero-slider" data-wf-reveal="fade">
             <div className="hero-slide hero-slide--dark">
               <div className="hero-slide__content">
                 <span className="hero-slide__badge">
@@ -215,7 +215,7 @@ export const HeroSection = ({
   return (
     <section className="hero-section">
       <div className="hero-bento">
-        <div className="hero-slider">
+        <div className="hero-slider" data-wf-reveal="fade">
           <div
             className="hero-slider__track"
             style={{
@@ -348,7 +348,7 @@ export const HeroSection = ({
         </div>
 
         {promoCards.length > 0 && (
-          <div className="hero-promos">
+          <div className="hero-promos" data-wf-reveal="fade" style={{ '--wf-delay': '80ms' }}>
             {promoCards.map((card) => (
               <button
                 key={card.id}

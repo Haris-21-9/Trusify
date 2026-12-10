@@ -57,6 +57,7 @@ export const QuickCategories = ({
     <section
       id="quick-categories-section"
       className="quick-cats"
+      data-wf-reveal="fade"
       aria-label="Quick collections"
     >
       <div className="quick-cats__marquee">

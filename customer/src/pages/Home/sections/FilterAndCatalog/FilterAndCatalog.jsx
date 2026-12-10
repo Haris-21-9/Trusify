@@ -82,7 +82,7 @@ export const FilterAndCatalog = ({
   return (
     <section id="catalog-section" className="catalog-section">
       <div className="catalog-layout">
-        <aside className="facet-sidebar" aria-label="Product catalog filters">
+        <aside className="facet-sidebar" data-wf-reveal="fade" aria-label="Product catalog filters">
           <div className="facet-sidebar__header">
             <div className="facet-sidebar__title-group">
               <SlidersHorizontal size={17} className="facet-sidebar__icon" />
@@ -230,7 +230,7 @@ export const FilterAndCatalog = ({
         </aside>
 
         <div className="catalog-main">
-          <div className="catalog-toolbar">
+          <div className="catalog-toolbar" data-wf-reveal="fade">
             <div className="catalog-toolbar__left">
               <span className="catalog-toolbar__icon">
                 <LayoutGrid size={17} />
@@ -328,10 +328,11 @@ export const FilterAndCatalog = ({
 
           {products.length > 0 ? (
             <div className="catalog-grid">
-              {products.map((product) => (
+              {products.map((product, idx) => (
                 <ProductCard
                   key={product.id}
                   product={product}
+                  revealDelay={(idx % 3) * 65}
                   isWishlisted={wishlist.includes(product.id)}
                   onToggleWishlist={onToggleWishlist}
                   onAddToCart={onAddToCart}

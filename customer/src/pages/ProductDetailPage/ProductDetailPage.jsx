@@ -266,7 +266,7 @@ export const ProductDetailPage = ({
         </nav>
 
         {/* Daraz-style 3-Column Main Product Showcase */}
-        <section className="pdp-main-card">
+        <section className="pdp-main-card" data-wf-reveal="fade">
           {/* Column 1: Gallery */}
           <div className="pdp-gallery">
             {(() => {
@@ -628,7 +628,7 @@ export const ProductDetailPage = ({
         </section>
 
         {/* Product Specifications & Description */}
-        <section className="pdp-section-card">
+        <section className="pdp-section-card" data-wf-reveal="">
           <h2 className="pdp-section-title">
             Product Details of {activeProduct.title}
           </h2>
@@ -657,7 +657,7 @@ export const ProductDetailPage = ({
         </section>
 
         {/* Ratings & Reviews Section (Synced with Product, Seller & Admin) */}
-        <section id="product-reviews-section" className="pdp-section-card">
+        <section id="product-reviews-section" className="pdp-section-card" data-wf-reveal="">
           <div className="pdp-reviews-header">
             <h2 className="pdp-section-title">
               Ratings &amp; Reviews of {activeProduct.title}
@@ -809,12 +809,13 @@ export const ProductDetailPage = ({
         {/* Related Products */}
         {relatedProducts.length > 0 && (
           <section className="pdp-related">
-            <h2 className="pdp-section-title">More Products You May Like</h2>
+            <h2 className="pdp-section-title" data-wf-reveal="fade">More Products You May Like</h2>
             <div className="pdp-related-grid">
-              {relatedProducts.map((item) => (
+              {relatedProducts.map((item, idx) => (
                 <ProductCard
                   key={item.id}
                   product={item}
+                  revealDelay={(idx % 4) * 65}
                   isWishlisted={wishlist.includes(item.id)}
                   onToggleWishlist={onToggleWishlist}
                   onAddToCart={onAddToCart}

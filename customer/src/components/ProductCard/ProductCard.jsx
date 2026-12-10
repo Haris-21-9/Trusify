@@ -11,6 +11,7 @@ export const ProductCard = ({
   onBuyNow,
   onOpenProduct,
   onQuickView,
+  revealDelay = 0,
 }) => {
   const [imgFailed, setImgFailed] = useState(false);
 
@@ -44,6 +45,8 @@ export const ProductCard = ({
   return (
     <article
       className="product-card"
+      data-wf-reveal=""
+      style={{ '--wf-delay': `${revealDelay}ms` }}
       onClick={handleCardSelect}
       onKeyDown={handleCardKeyDown}
       role="button"

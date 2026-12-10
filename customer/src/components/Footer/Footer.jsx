@@ -26,7 +26,7 @@ export const Footer = ({ onOpenTracking, onSelectCategory, onSubscribe }) => {
   return (
     <footer className="footer">
       <div className="footer__container">
-        <div className="footer__newsletter">
+        <div className="footer__newsletter" data-wf-reveal="">
           <div className="footer__newsletter-copy">
             <h3>Get Verified Deal Alerts First</h3>
             <p>Weekly curated drops from 98%+ AI-trusted vendors with zero spam.</p>
@@ -57,7 +57,7 @@ export const Footer = ({ onOpenTracking, onSelectCategory, onSubscribe }) => {
           )}
         </div>
 
-        <div className="footer__grid">
+        <div className="footer__grid" data-wf-reveal="fade" style={{ '--wf-delay': '80ms' }}>
           <div className="footer__brand-col">
             <div className="footer__brand">
               <span className="footer__logo-mark">T</span>

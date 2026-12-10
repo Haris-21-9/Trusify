@@ -5,7 +5,6 @@
   border-radius: var(--radius-xl);
   padding: 22px;
   box-shadow: var(--shadow-xs);
-  animation: fadeUp 0.55s var(--ease-smooth) 0.12s backwards;
 }
 
 .flash-section__header {
@@ -140,27 +139,26 @@
   display: flex;
   flex-direction: column;
   cursor: pointer;
-  opacity: 0;
-  animation: cardReveal 0.48s var(--ease-smooth) forwards;
-  transition: transform 0.28s var(--ease-smooth), box-shadow 0.28s var(--ease-smooth),
+  transition:
+    opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1) var(--wf-delay, 0ms),
+    transform 0.8s cubic-bezier(0.16, 1, 0.3, 1) var(--wf-delay, 0ms),
+    box-shadow 0.28s var(--ease-smooth),
     border-color 0.22s ease;
 }
 
-.flash-card:nth-child(1) { animation-delay: 0.04s; }
-.flash-card:nth-child(2) { animation-delay: 0.09s; }
-.flash-card:nth-child(3) { animation-delay: 0.14s; }
-.flash-card:nth-child(4) { animation-delay: 0.19s; }
-.flash-card:nth-child(5) { animation-delay: 0.24s; }
-.flash-card:nth-child(n+6) { animation-delay: 0.29s; }
-
-.flash-card:hover {
-  transform: translateY(-5px);
+.flash-card:hover,
+.flash-card[data-wf-visible="true"]:hover {
+  transform: translate3d(0, -5px, 0);
+  transition-delay: 0ms;
+  transition-duration: 0.26s;
   box-shadow: var(--shadow-md);
   border-color: rgba(255, 90, 31, 0.35);
 }
 
-.flash-card:active {
-  transform: translateY(-1px) scale(0.992);
+.flash-card:active,
+.flash-card[data-wf-visible="true"]:active {
+  transform: translate3d(0, -1px, 0) scale(0.992);
+  transition-delay: 0ms;
 }
 
 .flash-card__media {

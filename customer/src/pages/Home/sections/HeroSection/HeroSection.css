@@ -16,7 +16,6 @@
   overflow: hidden;
   box-shadow: var(--shadow-md);
   min-height: 392px;
-  animation: fadeUp 0.55s var(--ease-smooth) forwards;
 }
 
 .hero-slider__track {
@@ -309,7 +308,6 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  animation: fadeUp 0.55s var(--ease-smooth) 0.08s backwards;
 }
 
 .hero-promo-card {

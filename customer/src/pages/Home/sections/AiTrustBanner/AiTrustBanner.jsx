@@ -26,8 +26,8 @@ export const AiTrustBanner = ({ reviews = [], onOpenTracking }) => {
 
   return (
     <section id="ai-trust-section" className="ai-trust">
-      <div className="ai-trust__inner">
-        <div className="ai-trust__header">
+      <div className="ai-trust__inner" data-wf-reveal="fade">
+        <div className="ai-trust__header" data-wf-reveal="">
           <div className="ai-trust__headline">
             <span className="ai-trust__eyebrow">
               <Sparkles size={13} />
@@ -49,10 +49,15 @@ export const AiTrustBanner = ({ reviews = [], onOpenTracking }) => {
         </div>
 
         <div className="ai-trust__grid">
-          {pillars.map((pillar) => {
+          {pillars.map((pillar, idx) => {
             const Icon = pillar.icon;
             return (
-              <article key={pillar.title} className="ai-trust__card">
+              <article
+                key={pillar.title}
+                className="ai-trust__card"
+                data-wf-reveal=""
+                style={{ '--wf-delay': `${idx * 85}ms` }}
+              >
                 <div className="ai-trust__card-icon">
                   <Icon size={20} />
                 </div>
@@ -65,7 +70,7 @@ export const AiTrustBanner = ({ reviews = [], onOpenTracking }) => {
       </div>
 
       <div className="social-proof">
-        <div className="social-proof__header">
+        <div className="social-proof__header" data-wf-reveal="fade">
           <span className="social-proof__eyebrow">Verified Buyer Feedback</span>
           <h3 className="social-proof__title">Loved by Smart Marketplace Shoppers</h3>
         </div>
@@ -79,14 +84,19 @@ export const AiTrustBanner = ({ reviews = [], onOpenTracking }) => {
           </div>
         ) : (
           <div className="social-proof__grid">
-            {reviews.map((review) => {
+            {reviews.map((review, idx) => {
               const ratingCount = Math.min(5, Math.max(1, Math.round(Number(review.rating || 5))));
               const buyerName = review.customerId?.name || 'Verified Buyer';
               const verifiedLabel = review.customerId?.isWhatsAppVerified
                 ? 'WhatsApp 2FA Verified Buyer'
                 : review.productId?.title || 'Verified Purchase';
               return (
-                <article key={review._id || review.id} className="review-card">
+                <article
+                  key={review._id || review.id}
+                  className="review-card"
+                  data-wf-reveal=""
+                  style={{ '--wf-delay': `${(idx % 3) * 80}ms` }}
+                >
                   <div className="review-card__top">
                     <div
                       className="review-card__stars"

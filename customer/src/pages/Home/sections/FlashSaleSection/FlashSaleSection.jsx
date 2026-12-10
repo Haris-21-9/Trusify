@@ -71,7 +71,7 @@ export const FlashSaleSection = ({
 
   return (
     <section id="flash-sale-section" className="flash-section">
-      <div className="flash-section__header">
+      <div className="flash-section__header" data-wf-reveal="fade">
         <div className="flash-section__title-wrap">
           <div className="flash-section__title-row">
             <span className="flash-section__icon-pill">
@@ -104,7 +104,7 @@ export const FlashSaleSection = ({
       </div>
 
       <div className="flash-section__rail">
-        {flashItems.map((product) => {
+        {flashItems.map((product, idx) => {
           const totalStock = Math.max(1, Number(product.stockTotal || product.stockLeft || 1));
           const soldPercent = Math.min(
             100,
@@ -139,6 +139,8 @@ export const FlashSaleSection = ({
             <article
               key={product.id}
               className="flash-card"
+              data-wf-reveal=""
+              style={{ '--wf-delay': `${(idx % 5) * 65}ms` }}
               onClick={handleCardSelect}
               onKeyDown={handleCardKeyDown}
               role="button"
