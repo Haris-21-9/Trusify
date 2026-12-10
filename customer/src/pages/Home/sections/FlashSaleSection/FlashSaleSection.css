@@ -306,3 +306,27 @@
 .flash-card__add-btn:hover {
   background-color: var(--brand-orange);
 }
+
+@media (max-width: 600px) {
+  .flash-section {
+    padding: 14px;
+  }
+
+  .flash-section__rail {
+    grid-auto-columns: minmax(168px, 47%);
+    gap: 10px;
+  }
+
+  .flash-card__body {
+    padding: 9px;
+    gap: 5px;
+  }
+
+  .flash-card__price {
+    font-size: 0.84rem;
+  }
+
+  .flash-card__orig {
+    font-size: 0.66rem;
+  }
+}
