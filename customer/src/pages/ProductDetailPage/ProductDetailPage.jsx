@@ -71,6 +71,7 @@ export const ProductDetailPage = ({
 
   const [quantity, setQuantity] = useState(1);
   const [selectedSwatch, setSelectedSwatch] = useState(0);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [imgFailed, setImgFailed] = useState(false);
   const [flashTimer, setFlashTimer] = useState({ hours: 6, minutes: 42, seconds: 19 });
   const [copiedLink, setCopiedLink] = useState(false);
@@ -111,6 +112,7 @@ export const ProductDetailPage = ({
     setLiveProduct(product);
     setQuantity(1);
     setSelectedSwatch(0);
+    setActiveImageIndex(0);
     setImgFailed(false);
     setReviewError('');
     setReviewSubmittedMsg('');
@@ -267,43 +269,73 @@ export const ProductDetailPage = ({
         <section className="pdp-main-card">
           {/* Column 1: Gallery */}
           <div className="pdp-gallery">
-            <div className="pdp-gallery__stage">
-              {!imgFailed && activeProduct.image ? (
-                <img
-                  src={activeProduct.image}
-                  alt={activeProduct.title}
-                  className="pdp-gallery__img"
-                  onError={() => setImgFailed(true)}
-                />
-              ) : (
-                <div className="pdp-gallery__fallback" aria-label="Product image unavailable">
-                  <svg viewBox="0 0 140 120" className="pdp-gallery__fallback-svg" aria-hidden="true">
-                    <rect x="15" y="15" width="110" height="90" rx="14" fill="#E2E8F0" />
-                    <circle cx="48" cy="48" r="11" fill="#CBD5E1" />
-                    <path d="M26 92 L58 60 L82 82 L98 68 L116 92 Z" fill="#94A3B8" />
-                  </svg>
-                  <span>Trusify Verified Item</span>
-                </div>
-              )}
+            {(() => {
+              const galleryImages =
+                Array.isArray(activeProduct.images) && activeProduct.images.length > 0
+                  ? activeProduct.images
+                  : activeProduct.image
+                    ? [activeProduct.image]
+                    : [];
+              const activeGalleryImage =
+                galleryImages[activeImageIndex] || galleryImages[0] || activeProduct.image || '';
 
-              {activeProduct.discount > 0 && (
-                <span className="pdp-gallery__discount">-{activeProduct.discount}%</span>
-              )}
-            </div>
+              return (
+                <>
+                  <div className="pdp-gallery__stage">
+                    {!imgFailed && activeGalleryImage ? (
+                      <img
+                        src={activeGalleryImage}
+                        alt={activeProduct.title}
+                        className="pdp-gallery__img"
+                        onError={() => setImgFailed(true)}
+                      />
+                    ) : (
+                      <div className="pdp-gallery__fallback" aria-label="Product image unavailable">
+                        <svg viewBox="0 0 140 120" className="pdp-gallery__fallback-svg" aria-hidden="true">
+                          <rect x="15" y="15" width="110" height="90" rx="14" fill="#E2E8F0" />
+                          <circle cx="48" cy="48" r="11" fill="#CBD5E1" />
+                          <path d="M26 92 L58 60 L82 82 L98 68 L116 92 Z" fill="#94A3B8" />
+                        </svg>
+                        <span>Trusify Verified Item</span>
+                      </div>
+                    )}
 
-            <div className="pdp-gallery__thumbs">
-              <button
-                type="button"
-                className="pdp-gallery__thumb pdp-gallery__thumb--active"
-                aria-label="Primary product image"
-              >
-                {!imgFailed && activeProduct.image ? (
-                  <img src={activeProduct.image} alt={activeProduct.title} />
-                ) : (
-                  <Store size={18} />
-                )}
-              </button>
-            </div>
+                    {activeProduct.discount > 0 && (
+                      <span className="pdp-gallery__discount">-{activeProduct.discount}%</span>
+                    )}
+                  </div>
+
+                  <div className="pdp-gallery__thumbs">
+                    {galleryImages.length > 0 ? (
+                      galleryImages.map((imgSrc, idx) => (
+                        <button
+                          key={`pdp-thumb-${idx}`}
+                          type="button"
+                          className={`pdp-gallery__thumb ${
+                            activeImageIndex === idx ? 'pdp-gallery__thumb--active' : ''
+                          }`}
+                          onClick={() => {
+                            setImgFailed(false);
+                            setActiveImageIndex(idx);
+                          }}
+                          aria-label={`Product image ${idx + 1}`}
+                        >
+                          <img src={imgSrc} alt={`${activeProduct.title} ${idx + 1}`} />
+                        </button>
+                      ))
+                    ) : (
+                      <button
+                        type="button"
+                        className="pdp-gallery__thumb pdp-gallery__thumb--active"
+                        aria-label="Primary product image"
+                      >
+                        <Store size={18} />
+                      </button>
+                    )}
+                  </div>
+                </>
+              );
+            })()}
           </div>
 
           {/* Column 2: Core Product Details & Actions */}

@@ -101,7 +101,7 @@ export default function ManageProducts({
   const [productToDelete, setProductToDelete] = useState(null);
   const [deletingProduct, setDeletingProduct] = useState(false);
 
-  // Centered Add Product modal + image capture state
+  // Centered Add Product modal + multi-image capture state
   const [newProduct, setNewProduct] = useState({
     name: '',
     sku: '',
@@ -111,8 +111,10 @@ export default function ManageProducts({
     discountPercent: '0',
     stock: '25',
     imageUrl: '',
+    images: [''],
     isFlashSale: false,
   });
+  const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [imageSourceMode, setImageSourceMode] = useState('auto'); // 'auto' | 'ai' | 'device' | 'camera' | 'url'
 
   const arrangedFilterCategories = useMemo(() => {
@@ -191,9 +193,27 @@ export default function ManageProducts({
     }
   }, [isCameraOpen]);
 
-  // Live AI internet image auto-preview when seller types product title (if not manually overridden)
+  const activeImageUrl = newProduct.images[activeImageIdx] || '';
+
+  const setActiveSlotImage = useCallback(
+    (url, targetIdx = activeImageIdx) => {
+      setNewProduct((prev) => {
+        const nextImages = [...(prev.images && prev.images.length > 0 ? prev.images : [''])];
+        while (nextImages.length <= targetIdx) nextImages.push('');
+        nextImages[targetIdx] = url;
+        return {
+          ...prev,
+          images: nextImages,
+          imageUrl: nextImages.find((u) => String(u || '').trim()) || '',
+        };
+      });
+    },
+    [activeImageIdx]
+  );
+
+  // Live AI internet image auto-preview when seller types product title (if slot 0 not manually overridden)
   useEffect(() => {
-    if (!isAddDrawerOpen || imageSourceMode !== 'auto') return undefined;
+    if (!isAddDrawerOpen || imageSourceMode !== 'auto' || activeImageIdx !== 0) return undefined;
     const trimmedTitle = newProduct.name.trim();
     if (trimmedTitle.length < 3) return undefined;
 
@@ -201,19 +221,67 @@ export default function ManageProducts({
       const generatedUrl = buildAiProductImageUrl(trimmedTitle, newProduct.category, aiSeed);
       setPreviewError(false);
       setIsAiImageLoading(true);
-      setNewProduct((prev) =>
-        prev.name.trim() === trimmedTitle ? { ...prev, imageUrl: generatedUrl } : prev
-      );
+      setNewProduct((prev) => {
+        if (prev.name.trim() !== trimmedTitle) return prev;
+        const nextImages = [...(prev.images && prev.images.length > 0 ? prev.images : [''])];
+        nextImages[0] = generatedUrl;
+        return {
+          ...prev,
+          images: nextImages,
+          imageUrl: generatedUrl,
+        };
+      });
     }, 700);
 
     return () => clearTimeout(timer);
-  }, [isAddDrawerOpen, imageSourceMode, newProduct.name, newProduct.category, aiSeed]);
+  }, [isAddDrawerOpen, imageSourceMode, activeImageIdx, newProduct.name, newProduct.category, aiSeed]);
 
   const handleCloseModal = () => {
     stopCameraStream();
     setCameraError('');
     setFormError('');
     onCloseAddDrawer();
+  };
+
+  const handleAddImageSlot = () => {
+    stopCameraStream();
+    setCameraError('');
+    setPreviewError(false);
+    setIsAiImageLoading(false);
+    setImageSourceMode('url');
+    setNewProduct((prev) => {
+      const current = prev.images && prev.images.length > 0 ? [...prev.images] : [''];
+      // If active slot is already empty, keep focus there instead of piling empty slots
+      if (!String(current[activeImageIdx] || '').trim()) {
+        return prev;
+      }
+      if (current.length >= 10) return prev;
+      const nextImages = [...current, ''];
+      setActiveImageIdx(nextImages.length - 1);
+      return { ...prev, images: nextImages };
+    });
+  };
+
+  const handleRemoveImageSlot = (idx) => {
+    stopCameraStream();
+    setPreviewError(false);
+    setIsAiImageLoading(false);
+    setNewProduct((prev) => {
+      const current = prev.images && prev.images.length > 0 ? [...prev.images] : [''];
+      if (current.length <= 1) {
+        setActiveImageIdx(0);
+        setImageSourceMode('url');
+        return { ...prev, images: [''], imageUrl: '' };
+      }
+      const nextImages = current.filter((_, i) => i !== idx);
+      const nextActive = Math.min(activeImageIdx, nextImages.length - 1);
+      setActiveImageIdx(nextActive);
+      return {
+        ...prev,
+        images: nextImages,
+        imageUrl: nextImages.find((u) => String(u || '').trim()) || '',
+      };
+    });
   };
 
   const handleGenerateAiImage = () => {
@@ -225,7 +293,7 @@ export default function ManageProducts({
     setPreviewError(false);
     setIsAiImageLoading(true);
     const url = buildAiProductImageUrl(newProduct.name.trim(), newProduct.category, nextSeed);
-    setNewProduct((prev) => ({ ...prev, imageUrl: url }));
+    setActiveSlotImage(url, activeImageIdx);
   };
 
   const handleOpenDevicePicker = () => {
@@ -235,16 +303,38 @@ export default function ManageProducts({
   };
 
   const handleDeviceImageSelect = async (event) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
+    const files = Array.from(event.target.files || []);
+    if (files.length === 0) return;
     setPreviewError(false);
     setIsAiImageLoading(false);
     try {
-      const dataUrl = await compressProductImageFile(file);
+      const compressedList = await Promise.all(files.map((f) => compressProductImageFile(f)));
       setImageSourceMode('device');
-      setNewProduct((prev) => ({ ...prev, imageUrl: dataUrl }));
+      setNewProduct((prev) => {
+        const current = prev.images && prev.images.length > 0 ? [...prev.images] : [''];
+        let insertIdx = activeImageIdx;
+        if (String(current[insertIdx] || '').trim() && compressedList.length > 1) {
+          // If first selected file replaces active or appends
+          current[insertIdx] = compressedList[0];
+          for (let i = 1; i < compressedList.length && current.length < 10; i += 1) {
+            current.push(compressedList[i]);
+          }
+        } else {
+          current[insertIdx] = compressedList[0];
+          for (let i = 1; i < compressedList.length && current.length < 10; i += 1) {
+            current.push(compressedList[i]);
+          }
+          insertIdx = Math.min(current.length - 1, insertIdx + compressedList.length - 1);
+        }
+        setActiveImageIdx(insertIdx);
+        return {
+          ...prev,
+          images: current,
+          imageUrl: current.find((u) => String(u || '').trim()) || '',
+        };
+      });
     } catch {
-      setFormError('Could not read the selected image file.');
+      setFormError('Could not read one of the selected image files.');
     } finally {
       event.target.value = '';
     }
@@ -294,7 +384,7 @@ export default function ManageProducts({
       setPreviewError(false);
       setIsAiImageLoading(false);
       setImageSourceMode('camera');
-      setNewProduct((prev) => ({ ...prev, imageUrl: dataUrl }));
+      setActiveSlotImage(dataUrl, activeImageIdx);
     }
     stopCameraStream();
   };
@@ -305,8 +395,8 @@ export default function ManageProducts({
       const fallbackUrl =
         CATEGORY_FALLBACK_IMAGES[newProduct.category] ||
         CATEGORY_FALLBACK_IMAGES['Leather Goods'];
-      if (newProduct.imageUrl !== fallbackUrl) {
-        setNewProduct((prev) => ({ ...prev, imageUrl: fallbackUrl }));
+      if (activeImageUrl !== fallbackUrl) {
+        setActiveSlotImage(fallbackUrl, activeImageIdx);
         return;
       }
     }
@@ -375,6 +465,11 @@ export default function ManageProducts({
     const finalPrice =
       discountPct > 0 ? round2(unitPrice * (1 - discountPct / 100)) : unitPrice;
 
+    const cleanedImages = (newProduct.images || [])
+      .map((u) => String(u || '').trim())
+      .filter(Boolean);
+    const primaryUrl = cleanedImages[0] || newProduct.imageUrl.trim();
+
     onAddProduct({
       name: newProduct.name.trim(),
       sku: newProduct.sku.trim().toUpperCase(),
@@ -383,7 +478,8 @@ export default function ManageProducts({
       originalPrice: unitPrice,
       discountPercent: discountPct,
       stock: Math.max(0, parseInt(newProduct.stock, 10) || 0),
-      imageUrl: newProduct.imageUrl.trim(),
+      imageUrl: primaryUrl,
+      images: cleanedImages.length > 0 ? cleanedImages : primaryUrl ? [primaryUrl] : [],
       isFlashSale: Boolean(newProduct.isFlashSale),
     });
 
@@ -396,8 +492,10 @@ export default function ManageProducts({
       discountPercent: '0',
       stock: '25',
       imageUrl: '',
+      images: [''],
       isFlashSale: false,
     });
+    setActiveImageIdx(0);
     setImageSourceMode('auto');
     setPreviewError(false);
     setIsAiImageLoading(false);
@@ -720,84 +818,134 @@ export default function ManageProducts({
             </div>
 
             <form className="drawer-form" onSubmit={handleCreateSubmit}>
-              {/* Live Product Image Studio: AI Internet + Device Image + Live Device Camera */}
+              {/* Live Product Image Studio: Multi-Image Gallery + (+) Add More Images */}
               <div className="product-image-studio">
-                <div className="product-live-preview-box">
-                  {isCameraOpen ? (
-                    <div className="camera-capture-frame">
-                      <video
-                        ref={videoRef}
-                        autoPlay
-                        playsInline
-                        muted
-                        className="camera-video-feed"
-                      />
-                      <div className="camera-capture-controls">
-                        <button
-                          type="button"
-                          className="camera-snap-btn"
-                          onClick={handleCaptureCameraPhoto}
-                        >
-                          <Camera size={15} />
-                          <span>Capture Photo</span>
-                        </button>
-                        <button
-                          type="button"
-                          className="camera-stop-btn"
-                          onClick={stopCameraStream}
-                        >
-                          Cancel
-                        </button>
-                      </div>
-                    </div>
-                  ) : newProduct.imageUrl && !previewError ? (
-                    <>
-                      <img
-                        src={newProduct.imageUrl}
-                        alt={newProduct.name || 'Live product preview'}
-                        className="product-live-preview-img"
-                        onLoad={() => setIsAiImageLoading(false)}
-                        onError={handlePreviewImageError}
-                      />
-                      {isAiImageLoading && (
-                        <div className="preview-loading-overlay">
-                          <Loader2 size={20} className="spin-icon" />
-                          <span>Loading AI image...</span>
+                <div className="product-preview-column">
+                  <div className="product-live-preview-box">
+                    {isCameraOpen ? (
+                      <div className="camera-capture-frame">
+                        <video
+                          ref={videoRef}
+                          autoPlay
+                          playsInline
+                          muted
+                          className="camera-video-feed"
+                        />
+                        <div className="camera-capture-controls">
+                          <button
+                            type="button"
+                            className="camera-snap-btn"
+                            onClick={handleCaptureCameraPhoto}
+                          >
+                            <Camera size={15} />
+                            <span>Capture Photo</span>
+                          </button>
+                          <button
+                            type="button"
+                            className="camera-stop-btn"
+                            onClick={stopCameraStream}
+                          >
+                            Cancel
+                          </button>
                         </div>
-                      )}
-                      <span className="preview-source-badge">
-                        {imageSourceMode === 'camera'
-                          ? 'Camera Photo'
-                          : imageSourceMode === 'device'
-                            ? 'Device Image'
-                            : imageSourceMode === 'url'
-                              ? 'Custom URL'
-                              : 'AI Internet Image'}
-                      </span>
+                      </div>
+                    ) : activeImageUrl && !previewError ? (
+                      <>
+                        <img
+                          src={activeImageUrl}
+                          alt={newProduct.name || `Product preview ${activeImageIdx + 1}`}
+                          className="product-live-preview-img"
+                          onLoad={() => setIsAiImageLoading(false)}
+                          onError={handlePreviewImageError}
+                        />
+                        {isAiImageLoading && (
+                          <div className="preview-loading-overlay">
+                            <Loader2 size={20} className="spin-icon" />
+                            <span>Loading AI image...</span>
+                          </div>
+                        )}
+                        <span className="preview-source-badge">
+                          Image {activeImageIdx + 1}
+                          {activeImageIdx === 0 ? ' (Main)' : ''}
+                        </span>
+                        <button
+                          type="button"
+                          className="preview-clear-btn"
+                          onClick={() => handleRemoveImageSlot(activeImageIdx)}
+                          title="Remove this image"
+                          aria-label="Remove product image"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </>
+                    ) : (
+                      <div className="product-live-preview-empty">
+                        <Package size={26} />
+                        <span>Image {activeImageIdx + 1} Preview</span>
+                        <small>
+                          Use AI image, select from device, open camera, or paste a URL
+                        </small>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Multi-Image Thumbnail Strip + (+) Add More Images Button */}
+                  <div className="image-gallery-strip" aria-label="Product images">
+                    {newProduct.images.map((imgUrl, idx) => {
+                      const clean = String(imgUrl || '').trim();
+                      const isActive = idx === activeImageIdx;
+                      return (
+                        <div
+                          key={`img-slot-${idx}`}
+                          className={`image-thumb-slot ${isActive ? 'is-active' : ''}`}
+                        >
+                          <button
+                            type="button"
+                            className="image-thumb-btn"
+                            onClick={() => {
+                              stopCameraStream();
+                              setPreviewError(false);
+                              setIsAiImageLoading(false);
+                              setActiveImageIdx(idx);
+                            }}
+                            title={`Image ${idx + 1}${idx === 0 ? ' (Main)' : ''}`}
+                          >
+                            {clean ? (
+                              <img src={clean} alt={`Product ${idx + 1}`} />
+                            ) : (
+                              <span className="image-thumb-placeholder">{idx + 1}</span>
+                            )}
+                          </button>
+                          {(newProduct.images.length > 1 || clean) && (
+                            <button
+                              type="button"
+                              className="image-thumb-remove"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleRemoveImageSlot(idx);
+                              }}
+                              aria-label={`Remove image ${idx + 1}`}
+                              title="Remove image"
+                            >
+                              <X size={10} />
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })}
+
+                    {newProduct.images.length < 10 && (
                       <button
                         type="button"
-                        className="preview-clear-btn"
-                        onClick={() => {
-                          setNewProduct((prev) => ({ ...prev, imageUrl: '' }));
-                          setPreviewError(false);
-                          setIsAiImageLoading(false);
-                          setImageSourceMode('url');
-                        }}
-                        title="Remove image"
-                        aria-label="Remove product image"
+                        className="image-add-plus-btn"
+                        onClick={handleAddImageSlot}
+                        title="Add more images"
+                        aria-label="Add more product images"
                       >
-                        <Trash2 size={14} />
+                        <Plus size={18} />
                       </button>
-                    </>
-                  ) : (
-                    <div className="product-live-preview-empty">
-                      <Package size={26} />
-                      <span>Live Product Image Preview</span>
-                      <small>
-                        Type a title for AI internet image, upload from device, or open camera
-                      </small>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </div>
 
                 <div className="product-image-tools">
@@ -835,6 +983,7 @@ export default function ManageProducts({
                     ref={deviceFileInputRef}
                     type="file"
                     accept="image/*"
+                    multiple
                     className="hidden-media-input"
                     onChange={handleDeviceImageSelect}
                   />
@@ -848,17 +997,19 @@ export default function ManageProducts({
                   />
 
                   <div className="drawer-field">
-                    <label htmlFor="prod-image">Product Image URL / Source</label>
+                    <label htmlFor="prod-image">
+                      Image {activeImageIdx + 1} URL / Source ({newProduct.images.filter((u) => String(u || '').trim()).length}/10 added)
+                    </label>
                     <input
                       id="prod-image"
                       type="text"
-                      placeholder="Paste image link (https://...) or use AI / Image / Camera"
-                      value={newProduct.imageUrl}
+                      placeholder="Paste image link (https://...) or click + to add more"
+                      value={activeImageUrl}
                       onChange={(e) => {
                         setPreviewError(false);
                         setIsAiImageLoading(false);
                         setImageSourceMode(e.target.value ? 'url' : 'auto');
-                        setNewProduct((prev) => ({ ...prev, imageUrl: e.target.value }));
+                        setActiveSlotImage(e.target.value, activeImageIdx);
                       }}
                     />
                     {cameraError && <span className="field-warn">{cameraError}</span>}

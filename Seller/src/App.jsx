@@ -53,25 +53,31 @@ import SellerSettingsPage from './pages/SellerSettingsPage/SellerSettingsPage';
 import SellerPageSettings from './pages/SellerPageSettings/SellerPageSettings';
 import SellerProfilePage from './pages/SellerProfilePage/SellerProfilePage';
 
-const mapBackendProduct = (p) => ({
-  _id: p._id,
-  sku: p.sku || '',
-  name: p.title || p.name || '',
-  category: p.category || 'General',
-  price: Number(p.price || 0),
-  originalPrice: Number(p.originalPrice || p.price || 0),
-  discountPercent: Number(p.discountPercent || 0),
-  stock: Number(p.stock || 0),
-  maxStock: Math.max(50, Number(p.stock || 0)),
-  sold30d: Number(p.soldCount || 0),
-  rating: Number(p.rating || 0),
-  isFlashSale: Boolean(p.isFlashSale),
-  isActive: p.isActive !== false,
-  imageUrl: p.imageUrl || '',
-  demandPrediction: p.demandPrediction || null,
-  longevityPrediction: p.longevityPrediction || null,
-  isRemote: true,
-});
+const mapBackendProduct = (p) => {
+  const rawImages = Array.isArray(p.images) ? p.images.filter(Boolean) : [];
+  const primaryImage = p.imageUrl || rawImages[0] || '';
+  const images = rawImages.length > 0 ? rawImages : primaryImage ? [primaryImage] : [];
+  return {
+    _id: p._id,
+    sku: p.sku || '',
+    name: p.title || p.name || '',
+    category: p.category || 'General',
+    price: Number(p.price || 0),
+    originalPrice: Number(p.originalPrice || p.price || 0),
+    discountPercent: Number(p.discountPercent || 0),
+    stock: Number(p.stock || 0),
+    maxStock: Math.max(50, Number(p.stock || 0)),
+    sold30d: Number(p.soldCount || 0),
+    rating: Number(p.rating || 0),
+    isFlashSale: Boolean(p.isFlashSale),
+    isActive: p.isActive !== false,
+    imageUrl: primaryImage,
+    images,
+    demandPrediction: p.demandPrediction || null,
+    longevityPrediction: p.longevityPrediction || null,
+    isRemote: true,
+  };
+};
 
 const mapBackendSubOrder = (order) => {
   const shippingAddr = order.masterOrderId?.shippingAddress;
@@ -1249,6 +1255,7 @@ export default function App() {
         discountPercent: payload.discountPercent,
         stock: payload.stock,
         imageUrl: payload.imageUrl,
+        images: payload.images,
         isFlashSale: Boolean(payload.isFlashSale),
       });
       if (res?.product) {

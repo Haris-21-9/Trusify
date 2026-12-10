@@ -120,6 +120,18 @@ const normalizeProduct = (product) => {
       ? Math.round(((originalPrice - price) / originalPrice) * 100)
       : 0);
 
+  const primaryImage =
+    product.imageUrl ||
+    product.image ||
+    (Array.isArray(product.images) ? product.images.find(Boolean) : '') ||
+    '';
+  const normalizedImages =
+    Array.isArray(product.images) && product.images.length > 0
+      ? product.images.filter(Boolean)
+      : primaryImage
+      ? [primaryImage]
+      : [];
+
   return {
     id: product._id || product.id,
     _id: product._id || product.id,
@@ -136,7 +148,8 @@ const normalizeProduct = (product) => {
     soldCount,
     rating: Number(product.rating ?? 0),
     reviews: Number(product.reviewCount ?? product.reviews ?? 0),
-    image: product.imageUrl || product.image || '',
+    image: primaryImage,
+    images: normalizedImages,
     isFlashSale: Boolean(product.isFlashSale),
     vendorName:
       product.sellerId?.storeName ||

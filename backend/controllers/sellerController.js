@@ -839,6 +839,7 @@ const createProduct = async (req, res) => {
       stock,
       sku,
       imageUrl,
+      images,
       isFlashSale,
       demandPrediction,
     } = req.body;
@@ -890,6 +891,23 @@ const createProduct = async (req, res) => {
           : computedOriginal;
     }
 
+    const DEFAULT_PRODUCT_IMAGE =
+      'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80';
+    const rawImagesList = Array.isArray(images)
+      ? images.map((img) => String(img || '').trim()).filter(Boolean)
+      : [];
+    const cleanPrimaryInput = String(imageUrl || '').trim();
+    const mergedImages = [];
+    if (cleanPrimaryInput && !rawImagesList.includes(cleanPrimaryInput)) {
+      mergedImages.push(cleanPrimaryInput);
+    }
+    for (const img of rawImagesList) {
+      if (!mergedImages.includes(img)) mergedImages.push(img);
+      if (mergedImages.length >= 10) break;
+    }
+    const finalPrimaryImage = mergedImages[0] || DEFAULT_PRODUCT_IMAGE;
+    const finalImages = mergedImages.length > 0 ? mergedImages : [finalPrimaryImage];
+
     const product = await Product.create({
       sellerId: seller._id,
       sellerName: seller.storeName || seller.name,
@@ -903,9 +921,8 @@ const createProduct = async (req, res) => {
       discountPercent: computedDiscount,
       stock: Number(stock ?? 20),
       isActive: true,
-      imageUrl:
-        imageUrl ||
-        'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80',
+      imageUrl: finalPrimaryImage,
+      images: finalImages,
       isFlashSale: Boolean(isFlashSale),
       demandPrediction: demandPrediction || {
         predictedNext30Days: 30,
@@ -1019,6 +1036,26 @@ const updateProduct = async (req, res) => {
         product.discountPercent = nextDiscount;
         product.price =
           nextDiscount > 0 ? round2(baseOriginal * (1 - nextDiscount / 100)) : baseOriginal;
+      }
+    }
+
+    if (Array.isArray(req.body.images)) {
+      const cleanedImages = [];
+      for (const img of req.body.images) {
+        const clean = String(img || '').trim();
+        if (clean && !cleanedImages.includes(clean)) cleanedImages.push(clean);
+        if (cleanedImages.length >= 10) break;
+      }
+      if (cleanedImages.length > 0) {
+        product.images = cleanedImages;
+        product.imageUrl = cleanedImages[0];
+      }
+    } else if (req.body.imageUrl !== undefined) {
+      const cleanUrl = String(req.body.imageUrl || '').trim();
+      if (cleanUrl) {
+        product.imageUrl = cleanUrl;
+        const existing = Array.isArray(product.images) ? product.images.filter(Boolean) : [];
+        product.images = [cleanUrl, ...existing.filter((u) => u !== cleanUrl)].slice(0, 10);
       }
     }
 
