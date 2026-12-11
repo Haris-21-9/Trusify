@@ -298,7 +298,7 @@ export default function WebsiteSettingsPage({
               import.meta.env?.VITE_LOGIN_URL ||
               (['localhost', '127.0.0.1', '::1'].includes(window.location.hostname)
                 ? 'http://localhost:3003'
-                : 'https://trusify-r9cj.vercel.app')
+                : 'https://trusify-login-chi.vercel.app')
             ).replace(/\/+$/, '')}/?mode=login`}
             target="_blank"
             rel="noreferrer"

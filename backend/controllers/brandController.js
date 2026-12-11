@@ -47,7 +47,7 @@ const CONNECTED_TERMINALS = [
     origin: cleanTerminalOrigin(
       process.env.LOGIN_TERMINAL_URL,
       'http://localhost:3003',
-      'https://trusify-r9cj.vercel.app'
+      'https://trusify-login-chi.vercel.app'
     ),
   },
 ];
