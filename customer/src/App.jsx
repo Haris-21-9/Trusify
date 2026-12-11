@@ -600,13 +600,20 @@ export const App = () => {
   };
 
   const handleOpenAuth = (mode = 'login') => {
+    const isLocalhost =
+      typeof window !== 'undefined' &&
+      ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname);
+    const envLoginUrl = String(import.meta.env?.VITE_LOGIN_URL || '').trim();
+    const isStaleDeletedOrigin =
+      !isLocalhost &&
+      (/trusify-r9cj\.vercel\.app/i.test(envLoginUrl) ||
+        /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(envLoginUrl));
+    const loginOrigin = (
+      (!isStaleDeletedOrigin && envLoginUrl) ||
+      (isLocalhost ? 'http://localhost:3003' : 'https://trusify-login-chi.vercel.app')
+    ).replace(/\/+$/, '');
     const cleanMode = mode === 'signup' ? 'signup' : 'login';
-    openPurchaseAuthGate(
-      {
-        mode: cleanMode === 'signup' ? 'auth_signup' : 'auth_login',
-      },
-      cleanMode
-    );
+    window.location.href = `${loginOrigin}/?mode=${cleanMode}`;
   };
 
   const handleOpenProduct = useCallback((product) => {
@@ -648,7 +655,7 @@ export const App = () => {
 
   const handleOpenAccount = (tab = 'manage') => {
     if (!isBuyerAuthenticated) {
-      openPurchaseAuthGate({ mode: 'account_login', tab }, 'login');
+      handleOpenAuth('login');
       return;
     }
     setAccountTab(tab);
@@ -785,12 +792,15 @@ export const App = () => {
       localStorage.removeItem('trusify_seller_token');
       localStorage.removeItem('trusify_admin_token');
       localStorage.removeItem('trusify_customer_user');
+      localStorage.removeItem('trusify_user');
     } catch {
       // Ignore storage errors
     }
     setBuyerToken('');
     setCurrentUser(null);
     setPendingPurchaseAction(null);
+    setIsBuyerHubOpen(false);
+    setIsCartOpen(false);
     setAccountTab('manage');
     setActivePage('home');
     showToast('Signed out of Trusify');

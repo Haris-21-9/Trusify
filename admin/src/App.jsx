@@ -893,6 +893,22 @@ export default function App() {
     setBuyersSummary(nextSummary);
   }, []);
 
+  const resolveLoginPageUrl = (mode = 'login') => {
+    const isLocalhost =
+      typeof window !== 'undefined' &&
+      ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname);
+    const envLoginUrl = String(import.meta.env?.VITE_LOGIN_URL || '').trim();
+    const isStaleDeletedOrigin =
+      !isLocalhost &&
+      (/trusify-r9cj\.vercel\.app/i.test(envLoginUrl) ||
+        /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(envLoginUrl));
+    const loginOrigin = (
+      (!isStaleDeletedOrigin && envLoginUrl) ||
+      (isLocalhost ? 'http://localhost:3003' : 'https://trusify-login-chi.vercel.app')
+    ).replace(/\/+$/, '');
+    return `${loginOrigin}/?mode=${mode === 'signup' ? 'signup' : 'login'}`;
+  };
+
   const handleSignOut = () => {
     try {
       localStorage.removeItem('trusify_admin_token');
@@ -918,7 +934,7 @@ export default function App() {
     setNotifications([]);
     setPlatformSettings(DEFAULT_PLATFORM_SETTINGS);
     setSelectedVendorId(null);
-    showToast('Signed out of admin session.', 'success');
+    window.location.href = resolveLoginPageUrl('login');
   };
 
   const handleRefreshNotifications = async () => {

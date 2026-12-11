@@ -1102,7 +1102,20 @@ export default function App() {
     setSearchQuery('');
     setActivePage('overview');
     setHasSellerSession(false);
-    showToast('You have been logged out of your seller session.');
+
+    const isLocalhost =
+      typeof window !== 'undefined' &&
+      ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname);
+    const envLoginUrl = String(import.meta.env?.VITE_LOGIN_URL || '').trim();
+    const isStaleDeletedOrigin =
+      !isLocalhost &&
+      (/trusify-r9cj\.vercel\.app/i.test(envLoginUrl) ||
+        /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(envLoginUrl));
+    const loginOrigin = (
+      (!isStaleDeletedOrigin && envLoginUrl) ||
+      (isLocalhost ? 'http://localhost:3003' : 'https://trusify-login-chi.vercel.app')
+    ).replace(/\/+$/, '');
+    window.location.href = `${loginOrigin}/?mode=login`;
   };
 
   const handleSavePageTheme = async (themeDraft) => {
