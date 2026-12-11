@@ -622,8 +622,45 @@ export default function App() {
       setNotificationsLoading(true);
       setSettingsLoading(true);
       try {
+        let meRes;
+        try {
+          meRes = await fetchCurrentAdmin();
+        } catch (err) {
+          if (!active) return;
+          if (err?.status === 401 || err?.status === 403) {
+            try {
+              localStorage.removeItem('trusify_admin_token');
+              localStorage.removeItem('trusify_token');
+            } catch {
+              // Ignore storage errors
+            }
+            setHasAuthToken(false);
+            return;
+          }
+          throw err;
+        }
+        if (!active) return;
+
+        const returnedRole = meRes?.user?.role
+          ? String(meRes.user.role).toLowerCase()
+          : '';
+        if (returnedRole && returnedRole !== 'admin') {
+          try {
+            localStorage.removeItem('trusify_admin_token');
+            localStorage.removeItem('trusify_token');
+          } catch {
+            // Ignore storage errors
+          }
+          setAuthBlockError(
+            returnedRole === 'customer'
+              ? 'Access denied: Buyer accounts are strictly blocked from the Admin portal.'
+              : 'Access denied: Only Super Admin accounts can access the Admin portal.'
+          );
+          setHasAuthToken(false);
+          return;
+        }
+
         const [
-          meRes,
           overviewRes,
           buyersRes,
           returnsRes,
@@ -632,7 +669,6 @@ export default function App() {
           themeRes,
           brandRes,
         ] = await Promise.allSettled([
-          fetchCurrentAdmin(),
           fetchAdminOverview(),
           fetchAdminBuyersApi(),
           fetchAdminReturns(),
@@ -644,36 +680,23 @@ export default function App() {
 
         if (!active) return;
 
-        const returnedRole =
-          meRes.status === 'fulfilled' && meRes.value?.user?.role
-            ? String(meRes.value.user.role).toLowerCase()
-            : '';
-
+        const meWrapper = { status: 'fulfilled', value: meRes };
         if (
-          (returnedRole && returnedRole !== 'admin') ||
-          (meRes.status === 'rejected' &&
-            (meRes.reason?.status === 401 || meRes.reason?.status === 403)) ||
-          (overviewRes.status === 'rejected' &&
-            (overviewRes.reason?.status === 401 || overviewRes.reason?.status === 403))
+          overviewRes.status === 'rejected' &&
+          (overviewRes.reason?.status === 401 || overviewRes.reason?.status === 403)
         ) {
           try {
             localStorage.removeItem('trusify_admin_token');
+            localStorage.removeItem('trusify_token');
           } catch {
             // Ignore storage errors
-          }
-          if (returnedRole && returnedRole !== 'admin') {
-            setAuthBlockError(
-              returnedRole === 'customer'
-                ? 'Access denied: Buyer accounts are strictly blocked from the Admin portal.'
-                : 'Access denied: Only Super Admin accounts can access the Admin portal.'
-            );
           }
           setHasAuthToken(false);
           return;
         }
 
-        if (meRes.status === 'fulfilled' && meRes.value?.user) {
-          const user = meRes.value.user;
+        if (meWrapper.status === 'fulfilled' && meWrapper.value?.user) {
+          const user = meWrapper.value.user;
           const name = user.name || 'Admin';
           const savedTagline = readStoredTagline();
           const extras = readStoredAdminExtras();

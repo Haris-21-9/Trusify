@@ -1046,9 +1046,14 @@ const adminLogin = async (req, res) => {
     }
 
     if (!existingAnyRole) {
+      const envAdmin = getConfiguredAdminEnv();
+      const envMissingNote =
+        !envAdmin.email || !envAdmin.password
+          ? ' Backend ADMIN_EMAIL / ADMIN_PASSWORD env variables are not set yet.'
+          : '';
       return res.status(401).json({
         success: false,
-        message: 'Invalid Admin credentials.',
+        message: `Invalid Admin credentials.${envMissingNote}`,
       });
     }
 

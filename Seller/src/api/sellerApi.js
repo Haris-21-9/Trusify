@@ -29,9 +29,13 @@ export const decodeJwtPayload = (token) => {
   }
 };
 
-const isAllowedSellerRole = (role) => {
+const isAllowedSellerRole = (role, payload = null) => {
   const normalized = String(role || '').toLowerCase();
-  return normalized === 'seller' || normalized === 'admin';
+  if (normalized !== 'seller' && normalized !== 'admin') return false;
+  if (payload && typeof payload.exp === 'number' && payload.exp * 1000 <= Date.now()) {
+    return false;
+  }
+  return true;
 };
 
 export const getStoredSellerSession = () => {
@@ -46,7 +50,7 @@ export const getStoredSellerSession = () => {
 
     if (sellerSpecificToken) {
       const payload = decodeJwtPayload(sellerSpecificToken);
-      if (isAllowedSellerRole(payload?.role)) {
+      if (isAllowedSellerRole(payload?.role, payload)) {
         token = sellerSpecificToken;
         jwtPayload = payload;
       } else {
@@ -56,7 +60,7 @@ export const getStoredSellerSession = () => {
 
     if (!token && sharedToken) {
       const payload = decodeJwtPayload(sharedToken);
-      if (isAllowedSellerRole(payload?.role)) {
+      if (isAllowedSellerRole(payload?.role, payload)) {
         token = sharedToken;
         jwtPayload = payload;
       }
@@ -131,6 +135,17 @@ const requestJson = async (path, options = {}) => {
   }
 
   const data = await response.json().catch(() => ({}));
+  if (response.status === 401 && !path.startsWith('/auth/')) {
+    try {
+      localStorage.removeItem('trusify_seller_token');
+      const shared = localStorage.getItem('trusify_token');
+      if (shared && isAllowedSellerRole(decodeJwtPayload(shared)?.role)) {
+        localStorage.removeItem('trusify_token');
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }
   if (!response.ok) {
     const err = new Error(data.message || `Request failed (${response.status})`);
     err.status = response.status;
@@ -324,6 +339,17 @@ export const fetchGlobalBrandConfig = async () => {
   }
 
   const data = await response.json().catch(() => ({}));
+  if (response.status === 401 && !path.startsWith('/auth/')) {
+    try {
+      localStorage.removeItem('trusify_seller_token');
+      const shared = localStorage.getItem('trusify_token');
+      if (shared && isAllowedSellerRole(decodeJwtPayload(shared)?.role)) {
+        localStorage.removeItem('trusify_token');
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }
   if (!response.ok) {
     const err = new Error(data.message || `Request failed (${response.status})`);
     err.status = response.status;

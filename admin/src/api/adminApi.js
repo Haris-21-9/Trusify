@@ -29,12 +29,20 @@ const decodeJwtPayload = (token) => {
   }
 };
 
+const isUsableAdminToken = (payload) => {
+  if (!payload || payload.role !== 'admin') return false;
+  if (typeof payload.exp === 'number' && payload.exp * 1000 <= Date.now()) {
+    return false;
+  }
+  return true;
+};
+
 const getAuthToken = () => {
   try {
     const adminToken = localStorage.getItem('trusify_admin_token') || '';
     if (adminToken) {
       const payload = decodeJwtPayload(adminToken);
-      if (payload?.role === 'admin') {
+      if (isUsableAdminToken(payload)) {
         return adminToken;
       }
       localStorage.removeItem('trusify_admin_token');
@@ -43,8 +51,11 @@ const getAuthToken = () => {
     const fallbackToken = localStorage.getItem('trusify_token') || '';
     if (fallbackToken) {
       const payload = decodeJwtPayload(fallbackToken);
-      if (payload?.role === 'admin') {
+      if (isUsableAdminToken(payload)) {
         return fallbackToken;
+      }
+      if (payload?.role === 'admin') {
+        localStorage.removeItem('trusify_token');
       }
     }
     return '';
@@ -79,9 +90,13 @@ async function apiRequest(path, options = {}) {
         headers,
       });
 
-      if (response.status === 401) {
+      if (response.status === 401 && !path.startsWith('/auth/admin/login')) {
         try {
           localStorage.removeItem('trusify_admin_token');
+          const shared = localStorage.getItem('trusify_token');
+          if (shared && decodeJwtPayload(shared)?.role === 'admin') {
+            localStorage.removeItem('trusify_token');
+          }
         } catch {
           // Ignore storage errors
         }
