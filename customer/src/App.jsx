@@ -600,15 +600,13 @@ export const App = () => {
   };
 
   const handleOpenAuth = (mode = 'login') => {
-    const isLocalhost =
-      typeof window !== 'undefined' &&
-      ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname);
-    const loginOrigin = (
-      import.meta.env?.VITE_LOGIN_URL ||
-      (isLocalhost ? 'http://localhost:3003' : 'https://trusify-r9cj.vercel.app')
-    ).replace(/\/+$/, '');
     const cleanMode = mode === 'signup' ? 'signup' : 'login';
-    window.location.href = `${loginOrigin}/?mode=${cleanMode}`;
+    openPurchaseAuthGate(
+      {
+        mode: cleanMode === 'signup' ? 'auth_signup' : 'auth_login',
+      },
+      cleanMode
+    );
   };
 
   const handleOpenProduct = useCallback((product) => {
@@ -650,7 +648,7 @@ export const App = () => {
 
   const handleOpenAccount = (tab = 'manage') => {
     if (!isBuyerAuthenticated) {
-      handleOpenAuth('login');
+      openPurchaseAuthGate({ mode: 'account_login', tab }, 'login');
       return;
     }
     setAccountTab(tab);
@@ -684,6 +682,10 @@ export const App = () => {
     } else if (action.mode === 'review' && action.product) {
       setSelectedProduct(action.product);
       setActivePage('product');
+    } else if (action.mode === 'account_login') {
+      setAccountTab(action.tab || 'manage');
+      setActivePage('account');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
@@ -773,10 +775,6 @@ export const App = () => {
 
     if (queued) {
       executePendingPurchaseAction(queued);
-    } else {
-      setAccountTab('manage');
-      setActivePage('account');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 

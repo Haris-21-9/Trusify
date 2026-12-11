@@ -172,6 +172,12 @@ export const verifySellerEmailOtpApi = (payload) =>
     body: JSON.stringify(payload),
   });
 
+export const sendSellerSignupEmailOtpApi = (payload) =>
+  requestJson('/auth/signup/send-email-otp', {
+    method: 'POST',
+    body: JSON.stringify({ ...payload, role: 'seller' }),
+  });
+
 export const resendSellerEmailOtpApi = (payload) =>
   requestJson('/auth/signup/resend-email-otp', {
     method: 'POST',

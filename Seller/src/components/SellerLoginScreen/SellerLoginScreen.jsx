@@ -4,6 +4,7 @@ import {
   Mail,
   Phone,
   Lock,
+  User,
   Eye,
   EyeOff,
   AlertCircle,
@@ -15,6 +16,7 @@ import {
 } from 'lucide-react';
 import {
   loginSellerApi,
+  sendSellerSignupEmailOtpApi,
   verifySellerEmailOtpApi,
   resendSellerEmailOtpApi,
 } from '../../api/sellerApi';
@@ -40,9 +42,13 @@ export default function SellerLoginScreen({
   initialError = '',
   onLoginSuccess,
 }) {
+  const [screenMode, setScreenMode] = useState('login'); // 'login' | 'signup'
   const [authMethod, setAuthMethod] = useState('email'); // 'email' | 'phone'
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [storeName, setStoreName] = useState('');
+  const [signupPhone, setSignupPhone] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState(initialError);
@@ -50,18 +56,13 @@ export default function SellerLoginScreen({
   const [otpCode, setOtpCode] = useState('');
   const [otpBanner, setOtpBanner] = useState('');
 
-  const loginGatewayOrigin = resolveTerminalOrigin(
-    import.meta.env?.VITE_LOGIN_URL,
-    'http://localhost:3003',
-    'https://trusify-r9cj.vercel.app'
-  );
   const customerStoreOrigin = resolveTerminalOrigin(
     import.meta.env?.VITE_CUSTOMER_URL,
     'http://localhost:3000',
     'https://trusify-customer.vercel.app'
   );
 
-  const handleSubmit = async (event) => {
+  const handleLoginSubmit = async (event) => {
     event.preventDefault();
     setErrorMsg('');
 
@@ -126,6 +127,54 @@ export default function SellerLoginScreen({
     }
   };
 
+  const handleSignupSubmit = async (event) => {
+    event.preventDefault();
+    setErrorMsg('');
+
+    const cleanName = fullName.trim();
+    const cleanEmail = identifier.trim().toLowerCase();
+    if (cleanName.length < 2) {
+      setErrorMsg('Please enter your full name.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setErrorMsg('Please enter a valid seller email address.');
+      return;
+    }
+    if (!password || password.length < 6) {
+      setErrorMsg('Password must be at least 6 characters.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await sendSellerSignupEmailOtpApi({
+        name: cleanName,
+        storeName: storeName.trim(),
+        email: cleanEmail,
+        phone: signupPhone.trim(),
+        password,
+      });
+
+      if (res?.success && res?.tempUserId) {
+        setPendingOtp({
+          tempUserId: res.tempUserId,
+          maskedEmail: res.maskedEmail || cleanEmail,
+          devOtpPreview: res.devOtpPreview || '',
+        });
+        setOtpBanner(
+          `Enter the 6-digit verification code sent to ${res.maskedEmail || cleanEmail}.`
+        );
+      } else {
+        setErrorMsg(res?.message || 'Could not send seller verification email.');
+      }
+    } catch (err) {
+      setErrorMsg(err?.message || 'Seller registration failed.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const handleVerifyOtp = async (event) => {
     event.preventDefault();
     setErrorMsg('');
@@ -170,6 +219,8 @@ export default function SellerLoginScreen({
     }
   };
 
+  const isSignup = screenMode === 'signup';
+
   return (
     <div className="seller-login-shell">
       <div className="seller-login-card" role="main" aria-label="Seller Terminal Sign In">
@@ -193,12 +244,18 @@ export default function SellerLoginScreen({
           </div>
 
           <h1 className="seller-login-title">
-            {pendingOtp ? 'Verify Seller Email' : 'Seller Sign In'}
+            {pendingOtp
+              ? 'Verify Seller Email'
+              : isSignup
+                ? 'Register Your Seller Store'
+                : 'Seller Sign In'}
           </h1>
           <p className="seller-login-subtitle">
             {pendingOtp
               ? otpBanner
-              : 'Sign in with your verified Seller account to manage products, inventory, and orders.'}
+              : isSignup
+                ? 'Create a verified merchant storefront with one-time email verification.'
+                : 'Sign in with your verified Seller account to manage products, inventory, and orders.'}
           </p>
         </div>
 
@@ -273,6 +330,120 @@ export default function SellerLoginScreen({
               </button>
             </div>
           </form>
+        ) : isSignup ? (
+          <form className="seller-login-form" onSubmit={handleSignupSubmit} noValidate>
+            <div className="seller-login-field">
+              <label htmlFor="seller-signup-name" className="seller-login-label">
+                Full Name
+              </label>
+              <div className="seller-login-input-wrap">
+                <User size={16} className="seller-login-input-icon" />
+                <input
+                  id="seller-signup-name"
+                  type="text"
+                  placeholder="Ayesha Khan"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  autoComplete="name"
+                  disabled={submitting}
+                />
+              </div>
+            </div>
+
+            <div className="seller-login-field">
+              <label htmlFor="seller-signup-store" className="seller-login-label">
+                Store Name
+              </label>
+              <div className="seller-login-input-wrap">
+                <Store size={16} className="seller-login-input-icon" />
+                <input
+                  id="seller-signup-store"
+                  type="text"
+                  placeholder="e.g. AudioPeak Official"
+                  value={storeName}
+                  onChange={(e) => setStoreName(e.target.value)}
+                  autoComplete="organization"
+                  disabled={submitting}
+                />
+              </div>
+            </div>
+
+            <div className="seller-login-field">
+              <label htmlFor="seller-signup-email" className="seller-login-label">
+                Business Email
+              </label>
+              <div className="seller-login-input-wrap">
+                <Mail size={16} className="seller-login-input-icon" />
+                <input
+                  id="seller-signup-email"
+                  type="email"
+                  placeholder="seller@store.pk"
+                  value={identifier}
+                  onChange={(e) => setIdentifier(e.target.value)}
+                  autoComplete="email"
+                  disabled={submitting}
+                />
+              </div>
+            </div>
+
+            <div className="seller-login-field">
+              <label htmlFor="seller-signup-phone" className="seller-login-label">
+                Phone Number (Optional)
+              </label>
+              <div className="seller-login-input-wrap">
+                <Phone size={16} className="seller-login-input-icon" />
+                <input
+                  id="seller-signup-phone"
+                  type="tel"
+                  placeholder="+92 300 1234567"
+                  value={signupPhone}
+                  onChange={(e) => setSignupPhone(e.target.value)}
+                  autoComplete="tel"
+                  disabled={submitting}
+                />
+              </div>
+            </div>
+
+            <div className="seller-login-field">
+              <label htmlFor="seller-signup-password" className="seller-login-label">
+                Password
+              </label>
+              <div className="seller-login-input-wrap">
+                <Lock size={16} className="seller-login-input-icon" />
+                <input
+                  id="seller-signup-password"
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="Create password (6+ chars)"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="new-password"
+                  disabled={submitting}
+                />
+                <button
+                  type="button"
+                  className="seller-login-eye-btn"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" className="seller-login-submit" disabled={submitting}>
+              {submitting ? (
+                <>
+                  <Loader2 size={17} className="seller-login-spinner" />
+                  <span>Sending Verification OTP...</span>
+                </>
+              ) : (
+                <>
+                  <span>Create Seller Account</span>
+                  <ArrowRight size={17} />
+                </>
+              )}
+            </button>
+          </form>
         ) : (
           <>
             <div className="seller-login-tabs" role="tablist" aria-label="Sign in method">
@@ -304,7 +475,7 @@ export default function SellerLoginScreen({
               </button>
             </div>
 
-            <form className="seller-login-form" onSubmit={handleSubmit} noValidate>
+            <form className="seller-login-form" onSubmit={handleLoginSubmit} noValidate>
               <div className="seller-login-field">
                 <label htmlFor="seller-login-id" className="seller-login-label">
                   {authMethod === 'phone' ? 'Seller Phone Number' : 'Seller Email or Vendor ID'}
@@ -375,12 +546,21 @@ export default function SellerLoginScreen({
         )}
 
         <div className="seller-login-footer">
-          <a
-            href={`${loginGatewayOrigin}/?mode=signup&role=seller`}
+          <button
+            type="button"
             className="seller-login-link seller-login-link--primary"
+            style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: 0 }}
+            onClick={() => {
+              setPendingOtp(null);
+              setOtpCode('');
+              setErrorMsg('');
+              setScreenMode((prev) => (prev === 'signup' ? 'login' : 'signup'));
+            }}
           >
-            New Seller? Register Your Store →
-          </a>
+            {isSignup
+              ? 'Already have a Seller account? Sign In →'
+              : 'New Seller? Register Your Store →'}
+          </button>
           <a href={customerStoreOrigin} className="seller-login-link">
             <span>Looking to shop as a Buyer? Open Customer Storefront</span>
             <ExternalLink size={13} />

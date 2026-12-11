@@ -24,6 +24,10 @@ const MODE_LABELS = {
   add_to_cart: 'Add to Cart',
   checkout: 'Checkout',
   review: 'Write Review',
+  auth_login: 'Buyer Sign In',
+  auth_signup: 'Buyer Sign Up',
+  account_login: 'My Account',
+  buyer_hub: 'Buyer Hub',
 };
 
 export const PurchaseAuthModal = ({
@@ -71,7 +75,7 @@ export const PurchaseAuthModal = ({
 
   if (!isOpen) return null;
 
-  const actionMode = pendingAction?.mode || 'add_to_cart';
+  const actionMode = pendingAction?.mode || 'auth_login';
   const actionBadgeText = MODE_LABELS[actionMode] || 'Continue';
   const pendingProduct = pendingAction?.product || null;
   const pendingQty = pendingAction?.quantity || 1;
@@ -80,7 +84,9 @@ export const PurchaseAuthModal = ({
       ? 'Continue to Checkout'
       : actionMode === 'review'
         ? 'Continue to Product Review'
-        : 'Add Item to Cart';
+        : actionMode === 'add_to_cart'
+          ? 'Add Item to Cart'
+          : 'Verify & Continue Shopping';
 
   const handleSwitchTab = (tab) => {
     setActiveTab(tab);
