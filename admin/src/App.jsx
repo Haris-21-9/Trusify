@@ -19,6 +19,7 @@ import WebsiteSettingsPage, {
   readLocalUnauthBrandDraft,
 } from './pages/WebsiteSettingsPage/WebsiteSettingsPage';
 import EditProfilePage from './pages/EditProfilePage/EditProfilePage';
+import AdminLoginScreen from './components/AdminLoginScreen/AdminLoginScreen';
 import { formatCurrencyPKR, getInitials } from './utils/formatters';
 import {
   DEFAULT_ADMIN_THEME,
@@ -32,7 +33,6 @@ import {
 } from './utils/applyBrandIdentity';
 import {
   getAuthToken,
-  bootstrapAdminSessionApi,
   fetchCurrentAdmin,
   fetchAdminOverview,
   fetchAdminBuyersApi,
@@ -75,28 +75,46 @@ const DEFAULT_ADMIN_PROFILE = {
   loginCount: null,
 };
 
+const decodeJwtRole = (token) => {
+  try {
+    const parts = String(token || '').split('.');
+    if (parts.length !== 3) return '';
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
+    return String(JSON.parse(atob(padded))?.role || '').toLowerCase();
+  } catch {
+    return '';
+  }
+};
+
 const consumeIncomingAuthToken = () => {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined') return '';
   try {
     const hash = window.location.hash || '';
     if (hash.startsWith('#authToken=')) {
       const token = decodeURIComponent(hash.slice('#authToken='.length));
-      if (token) {
-        localStorage.setItem('trusify_admin_token', token);
-        localStorage.setItem('trusify_token', token);
-      }
+      const role = decodeJwtRole(token);
       window.history.replaceState(
         null,
         '',
         `${window.location.pathname}${window.location.search}`
       );
+      if (token && role === 'admin') {
+        localStorage.setItem('trusify_admin_token', token);
+        localStorage.setItem('trusify_token', token);
+      } else if (token && role) {
+        return role === 'customer'
+          ? 'Access denied: Buyer accounts are strictly blocked from the Admin portal.'
+          : 'Access denied: Only Super Admin accounts can access the Admin portal.';
+      }
     }
   } catch {
     // Ignore storage/history errors
   }
+  return '';
 };
 
-consumeIncomingAuthToken();
+const INITIAL_AUTH_BLOCK_ERROR = consumeIncomingAuthToken();
 
 const readStoredTagline = () => {
   try {
@@ -430,6 +448,7 @@ export default function App() {
   const [productToDelete, setProductToDelete] = useState(null);
   const [deletingProduct, setDeletingProduct] = useState(false);
   const [hasAuthToken, setHasAuthToken] = useState(() => Boolean(getAuthToken()));
+  const [authBlockError, setAuthBlockError] = useState(INITIAL_AUTH_BLOCK_ERROR);
   const [toast, setToast] = useState(null);
 
   useEffect(() => {
@@ -593,23 +612,7 @@ export default function App() {
     loadPublicBrand();
 
     const loadAdminWorkspace = async () => {
-      let token = getAuthToken();
-      if (!token) {
-        try {
-          const bootSession = await bootstrapAdminSessionApi();
-          if (bootSession?.token) {
-            localStorage.setItem('trusify_admin_token', bootSession.token);
-            localStorage.setItem('trusify_token', bootSession.token);
-            if (bootSession.user) {
-              localStorage.setItem('trusify_user', JSON.stringify(bootSession.user));
-            }
-            token = bootSession.token;
-          }
-        } catch {
-          // Leave unauthenticated if backend unreachable
-        }
-      }
-
+      const token = getAuthToken();
       if (!active) return;
       setHasAuthToken(Boolean(token));
       if (!token) {
@@ -641,31 +644,29 @@ export default function App() {
 
         if (!active) return;
 
+        const returnedRole =
+          meRes.status === 'fulfilled' && meRes.value?.user?.role
+            ? String(meRes.value.user.role).toLowerCase()
+            : '';
+
         if (
+          (returnedRole && returnedRole !== 'admin') ||
           (meRes.status === 'rejected' &&
             (meRes.reason?.status === 401 || meRes.reason?.status === 403)) ||
           (overviewRes.status === 'rejected' &&
             (overviewRes.reason?.status === 401 || overviewRes.reason?.status === 403))
         ) {
           try {
-            const refreshed = await bootstrapAdminSessionApi();
-            if (refreshed?.token) {
-              localStorage.setItem('trusify_admin_token', refreshed.token);
-              localStorage.setItem('trusify_token', refreshed.token);
-              if (refreshed.user) {
-                localStorage.setItem('trusify_user', JSON.stringify(refreshed.user));
-              }
-              if (active) {
-                const retryOverview = await fetchAdminOverview().catch(() => null);
-                if (active && retryOverview?.success) {
-                  applyOverviewState(retryOverview);
-                }
-                setHasAuthToken(true);
-              }
-              return;
-            }
+            localStorage.removeItem('trusify_admin_token');
           } catch {
-            // Fall through to unauthenticated notice
+            // Ignore storage errors
+          }
+          if (returnedRole && returnedRole !== 'admin') {
+            setAuthBlockError(
+              returnedRole === 'customer'
+                ? 'Access denied: Buyer accounts are strictly blocked from the Admin portal.'
+                : 'Access denied: Only Super Admin accounts can access the Admin portal.'
+            );
           }
           setHasAuthToken(false);
           return;
@@ -770,8 +771,14 @@ export default function App() {
 
     loadAdminWorkspace();
 
+    if (!hasAuthToken || !getAuthToken()) {
+      return () => {
+        active = false;
+      };
+    }
+
     const refreshOverviewAndAlerts = () => {
-      if (!active) return;
+      if (!active || !getAuthToken()) return;
       fetchAdminOverview()
         .then((res) => {
           if (active && res?.success) {
@@ -803,7 +810,7 @@ export default function App() {
       document.removeEventListener('visibilitychange', onVisibilityRefresh);
       clearInterval(pollTimer);
     };
-  }, [applyOverviewState]);
+  }, [applyOverviewState, hasAuthToken]);
 
   useEffect(() => {
     const token = getAuthToken();
@@ -1433,6 +1440,33 @@ export default function App() {
     unreadNotifications: unreadNotificationsCount,
   };
 
+  const handleAdminLoginSuccess = ({ token, user }) => {
+    if (!token || String(user?.role || '').toLowerCase() !== 'admin') {
+      setAuthBlockError('Access denied: Only Super Admin accounts can enter the Admin portal.');
+      return;
+    }
+    try {
+      localStorage.setItem('trusify_admin_token', token);
+      localStorage.setItem('trusify_token', token);
+      localStorage.setItem('trusify_user', JSON.stringify(user));
+    } catch {
+      // Ignore storage errors
+    }
+    setAuthBlockError('');
+    setHasAuthToken(true);
+  };
+
+  if (!hasAuthToken) {
+    return (
+      <AdminLoginScreen
+        brandName={platformSettings.platformName}
+        brandLogoUrl={platformSettings.brandLogoUrl}
+        initialError={authBlockError}
+        onLoginSuccess={handleAdminLoginSuccess}
+      />
+    );
+  }
+
   return (
     <div
       className={`app-shell ${sidebarCollapsed ? 'app-shell--collapsed' : ''} ${
@@ -1476,40 +1510,6 @@ export default function App() {
         />
 
         <main className="app-content">
-          {!hasAuthToken && (
-            <div
-              style={{
-                marginBottom: 14,
-                padding: '10px 14px',
-                borderRadius: 10,
-                backgroundColor: '#fffbeb',
-                border: '1px solid #fde68a',
-                color: '#92400e',
-                fontSize: '0.82rem',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: 12,
-                flexWrap: 'wrap',
-              }}
-            >
-              <span>
-                Admin session is not active on this port. Sign in via the Login Gateway to load live MongoDB vendors, products, orders &amp; analytics.
-              </span>
-              <a
-                href={
-                  import.meta.env?.VITE_LOGIN_URL ||
-                  (['localhost', '127.0.0.1', '::1'].includes(window.location.hostname)
-                    ? 'http://localhost:3003'
-                    : 'https://trusify-r9cj.vercel.app')
-                }
-                style={{ fontWeight: 700, color: '#ff5a1f', textDecoration: 'underline' }}
-              >
-                Open Trusify Login →
-              </a>
-            </div>
-          )}
-
           {activePage === 'overview' && (
             <MainDashboard
               dateRange={dateRange}

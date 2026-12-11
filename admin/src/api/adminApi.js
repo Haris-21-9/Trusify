@@ -17,13 +17,37 @@ const API_BASE_URL =
     ? rawApiBase
     : `${rawApiBase}/api`;
 
+const decodeJwtPayload = (token) => {
+  try {
+    const parts = String(token || '').split('.');
+    if (parts.length !== 3) return null;
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
+    return JSON.parse(atob(padded));
+  } catch {
+    return null;
+  }
+};
+
 const getAuthToken = () => {
   try {
-    return (
-      localStorage.getItem('trusify_admin_token') ||
-      localStorage.getItem('trusify_token') ||
-      ''
-    );
+    const adminToken = localStorage.getItem('trusify_admin_token') || '';
+    if (adminToken) {
+      const payload = decodeJwtPayload(adminToken);
+      if (payload?.role === 'admin') {
+        return adminToken;
+      }
+      localStorage.removeItem('trusify_admin_token');
+    }
+
+    const fallbackToken = localStorage.getItem('trusify_token') || '';
+    if (fallbackToken) {
+      const payload = decodeJwtPayload(fallbackToken);
+      if (payload?.role === 'admin') {
+        return fallbackToken;
+      }
+    }
+    return '';
   } catch {
     return '';
   }
@@ -101,15 +125,13 @@ async function apiRequest(path, options = {}) {
 }
 
 export const loginAdminApi = (payload) =>
-  apiRequest('/auth/login', {
+  apiRequest('/auth/admin/login', {
     method: 'POST',
-    body: JSON.stringify(payload),
+    body: JSON.stringify({ ...payload, portal: 'admin' }),
   });
 
 export const bootstrapAdminSessionApi = () =>
-  apiRequest('/auth/admin/session', {
-    method: 'POST',
-  });
+  Promise.reject(new Error('Passwordless admin session is disabled.'));
 
 export const verifyAdmin2FaApi = (payload) =>
   apiRequest('/auth/login/verify-2fa', {

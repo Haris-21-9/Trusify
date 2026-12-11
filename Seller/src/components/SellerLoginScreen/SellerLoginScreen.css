@@ -1,0 +1,311 @@
+.seller-login-shell {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background:
+    radial-gradient(circle at top right, rgba(255, 90, 31, 0.12), transparent 44%),
+    radial-gradient(circle at bottom left, rgba(15, 23, 42, 0.1), transparent 48%),
+    var(--bg-canvas, #f8fafc);
+}
+
+.seller-login-card {
+  width: 100%;
+  max-width: 448px;
+  background: var(--bg-surface, #ffffff);
+  border: 1px solid var(--border-subtle, #e2e8f0);
+  border-radius: 18px;
+  padding: 32px 28px;
+  box-shadow: 0 22px 54px rgba(15, 23, 42, 0.09);
+}
+
+.seller-login-header {
+  margin-bottom: 18px;
+}
+
+.seller-login-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.seller-login-brand__mark,
+.seller-login-brand__img {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+.seller-login-brand__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ff5a1f;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 1.15rem;
+}
+
+.seller-login-brand__img {
+  object-fit: cover;
+  border: 1px solid #e2e8f0;
+}
+
+.seller-login-brand__name {
+  display: block;
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: var(--text-primary, #0f172a);
+  line-height: 1.2;
+}
+
+.seller-login-brand__badge {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #ff5a1f;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-top: 2px;
+}
+
+.seller-login-title {
+  margin: 0 0 6px;
+  font-size: 1.38rem;
+  font-weight: 800;
+  color: var(--text-primary, #0f172a);
+}
+
+.seller-login-subtitle {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--text-secondary, #64748b);
+  line-height: 1.5;
+}
+
+.seller-login-guard {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  color: #0f172a;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  margin-bottom: 16px;
+}
+
+.seller-login-guard svg {
+  color: #ff5a1f;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.seller-login-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: #fef2f2;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #b91c1c;
+  font-size: 0.83rem;
+  line-height: 1.45;
+  margin-bottom: 16px;
+}
+
+.seller-login-error svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.seller-login-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #047857;
+  font-size: 0.82rem;
+}
+
+.seller-login-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--bg-surface-muted, #f1f5f9);
+  margin-bottom: 16px;
+}
+
+.seller-login-tabs button {
+  height: 36px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary, #64748b);
+  font-size: 0.82rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.seller-login-tabs button.is-active {
+  background: var(--bg-surface, #ffffff);
+  color: var(--text-primary, #0f172a);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+.seller-login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.seller-login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.seller-login-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-primary, #0f172a);
+}
+
+.seller-login-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.seller-login-input-icon {
+  position: absolute;
+  left: 12px;
+  color: var(--text-tertiary, #94a3b8);
+  pointer-events: none;
+}
+
+.seller-login-input-wrap input {
+  width: 100%;
+  height: 44px;
+  padding: 0 40px 0 38px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: var(--bg-surface, #ffffff);
+  color: var(--text-primary, #0f172a);
+  font-size: 0.9rem;
+}
+
+.seller-login-input-wrap input:focus {
+  outline: none;
+  border-color: #ff5a1f;
+  box-shadow: 0 0 0 3px rgba(255, 90, 31, 0.16);
+}
+
+.seller-login-eye-btn {
+  position: absolute;
+  right: 8px;
+  width: 30px;
+  height: 30px;
+  border: none;
+  background: transparent;
+  color: #64748b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.seller-login-submit {
+  margin-top: 2px;
+  height: 46px;
+  border: none;
+  border-radius: 10px;
+  background: #ff5a1f;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.94rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.seller-login-submit:hover:not(:disabled) {
+  background: #e6480f;
+}
+
+.seller-login-submit:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.seller-login-spinner {
+  animation: sellerLoginSpin 0.9s linear infinite;
+}
+
+@keyframes sellerLoginSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.seller-login-otp-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.seller-login-otp-actions button {
+  background: transparent;
+  border: none;
+  padding: 4px 0;
+  color: #ff5a1f;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.seller-login-footer {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.seller-login-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary, #64748b);
+  text-decoration: none;
+}
+
+.seller-login-link--primary {
+  color: #ff5a1f;
+  font-weight: 700;
+}
+
+.seller-login-link:hover {
+  text-decoration: underline;
+}

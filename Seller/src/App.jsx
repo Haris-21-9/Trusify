@@ -41,6 +41,7 @@ import {
 } from './utils/applySellerTheme';
 import SellerSidebar from './components/SellerSidebar/SellerSidebar';
 import SellerTopbar from './components/SellerTopbar/SellerTopbar';
+import SellerLoginScreen from './components/SellerLoginScreen/SellerLoginScreen';
 import DispatchModal from './components/DispatchModal/DispatchModal';
 import TcsRiderDispatchModal from './pages/VendorOrders/sections/TcsRiderDispatchModal/TcsRiderDispatchModal';
 import LogoutConfirmModal from './components/LogoutConfirmModal/LogoutConfirmModal';
@@ -179,10 +180,19 @@ const readAdminLaunchParams = () => {
       hashParams.get('token') ||
       '';
     const payload = token ? decodeJwtPayload(token) : null;
+    const tokenRole = String(payload?.role || '').toLowerCase();
     const vendorId = params.get('vendorId') || payload?.id || payload?._id || '';
     const adminUrl = params.get('adminUrl') || '';
 
-    if (vendorId && token) {
+    if (token && tokenRole === 'customer') {
+      window.history.replaceState({}, document.title, window.location.pathname);
+      return {
+        blockedBuyerError:
+          'Access denied: Buyer accounts are strictly blocked from the Seller terminal. Please use the Customer storefront.',
+      };
+    }
+
+    if (vendorId && token && (tokenRole === 'seller' || tokenRole === 'admin')) {
       const launchedByAdmin = Boolean(payload?.launchedByAdmin);
 
       localStorage.setItem('trusify_seller_token', token);
@@ -333,9 +343,15 @@ export default function App() {
   const [isAddProductOpen, setIsAddProductOpen] = useState(false);
   const [highlightedReviewId, setHighlightedReviewId] = useState(null);
   const [toastMessage, setToastMessage] = useState('');
+  const [sellerAuthError, setSellerAuthError] = useState(
+    () => adminLaunch?.blockedBuyerError || ''
+  );
   const [hasSellerSession, setHasSellerSession] = useState(() => {
     const s = getStoredSellerSession();
-    return Boolean(s.token && (adminLaunch?.vendorId || s.vendorId || s.user?._id));
+    const targetId = (adminLaunch?.vendorId && !adminLaunch?.blockedBuyerError)
+      ? adminLaunch.vendorId
+      : s.vendorId || s.user?._id;
+    return Boolean(s.token && targetId);
   });
   const [globalBrandConfig, setGlobalBrandConfig] = useState(null);
 
@@ -1596,6 +1612,43 @@ export default function App() {
     window.location.href = targetAdminUrl;
   };
 
+  const handleSellerLoginSuccess = ({ token, user }) => {
+    const role = String(user?.role || '').toLowerCase();
+    if (!token || role === 'customer' || (role !== 'seller' && role !== 'admin')) {
+      setSellerAuthError(
+        'Access denied: Buyer accounts are strictly blocked from the Seller portal.'
+      );
+      return;
+    }
+
+    const vendorId = String(user?._id || user?.id || decodeJwtPayload(token)?.id || '');
+    try {
+      localStorage.setItem('trusify_seller_token', token);
+      localStorage.setItem('trusify_token', token);
+      if (vendorId) {
+        localStorage.setItem('trusify_seller_vendor_id', vendorId);
+      }
+      localStorage.setItem('trusify_launched_by_admin', 'false');
+      localStorage.setItem('trusify_user', JSON.stringify(user));
+    } catch {
+      // Ignore storage errors
+    }
+
+    setSellerAuthError('');
+    setHasSellerSession(true);
+  };
+
+  if (!hasSellerSession) {
+    return (
+      <SellerLoginScreen
+        brandName={effectiveBranding.sellerSidebarBrandName}
+        brandLogoUrl={effectiveBranding.sellerBrandLogoUrl}
+        initialError={sellerAuthError}
+        onLoginSuccess={handleSellerLoginSuccess}
+      />
+    );
+  }
+
   return (
     <div
       className="seller-shell"
@@ -1643,40 +1696,6 @@ export default function App() {
         />
 
         <main className="seller-page-content">
-          {!hasSellerSession && (
-            <div
-              style={{
-                marginBottom: 14,
-                padding: '10px 14px',
-                borderRadius: 10,
-                backgroundColor: '#fffbeb',
-                border: '1px solid #fde68a',
-                color: '#92400e',
-                fontSize: '0.82rem',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: 12,
-                flexWrap: 'wrap',
-              }}
-            >
-              <span>
-                Seller session is not active on this port. Sign in via the Login Gateway (or launch from Admin → Vendors) to load your store&apos;s live MongoDB products, sales &amp; orders.
-              </span>
-              <a
-                href={
-                  import.meta.env?.VITE_LOGIN_URL ||
-                  (['localhost', '127.0.0.1', '::1'].includes(window.location.hostname)
-                    ? 'http://localhost:3003'
-                    : 'https://trusify-r9cj.vercel.app')
-                }
-                style={{ fontWeight: 700, color: '#ff5a1f', textDecoration: 'underline' }}
-              >
-                Sign In via Trusify Login →
-              </a>
-            </div>
-          )}
-
           {activePage === 'overview' && (
             <SellerOverview
               kpiSummary={kpiSummary}

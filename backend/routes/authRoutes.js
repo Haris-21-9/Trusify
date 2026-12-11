@@ -6,6 +6,7 @@ const {
   signupResendEmailOtp,
   registerUser,
   loginUser,
+  adminLogin,
   getAdminDirectSession,
   getMe,
   updateProfile,
@@ -27,6 +28,7 @@ router.post('/signup/verify-email-otp', signupVerifyEmailOtp);
 router.post('/signup/resend-email-otp', signupResendEmailOtp);
 router.post('/register', registerUser);
 router.post('/login', loginUser);
+router.post('/admin/login', adminLogin);
 router.post('/admin/session', getAdminDirectSession);
 router.post('/buyer/register-whatsapp', registerBuyerWithWhatsApp);
 router.post('/buyer/verify-whatsapp-otp', verifyWhatsAppOtp);

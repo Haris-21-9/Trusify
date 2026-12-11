@@ -61,11 +61,10 @@ export const App = () => {
   const [toastMessage, setToastMessage] = useState('');
   const toastTimerRef = useRef(null);
 
-  const initialMode =
-    typeof window !== 'undefined' &&
-    new URLSearchParams(window.location.search).get('mode') === 'signup'
-      ? 'signup'
-      : 'login';
+  const searchParams =
+    typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+  const initialMode = searchParams?.get('mode') === 'signup' ? 'signup' : 'login';
+  const initialRole = searchParams?.get('role') === 'seller' ? 'seller' : 'customer';
 
   useEffect(() => {
     try {
@@ -184,6 +183,7 @@ export const App = () => {
 
       <AuthPage
         initialMode={initialMode}
+        initialRole={initialRole}
         theme={theme}
         onToggleTheme={() =>
           setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))

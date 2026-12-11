@@ -28,7 +28,7 @@ const MODE_LABELS = {
 
 export const PurchaseAuthModal = ({
   isOpen,
-  initialTab = 'signup',
+  initialTab = 'login',
   pendingAction = null,
   onClose,
   onAuthSuccess,
@@ -271,17 +271,6 @@ export const PurchaseAuthModal = ({
             <button
               type="button"
               role="tab"
-              aria-selected={activeTab === 'signup'}
-              className={`purchase-auth-tab ${
-                activeTab === 'signup' ? 'purchase-auth-tab--active' : ''
-              }`}
-              onClick={() => handleSwitchTab('signup')}
-            >
-              Sign Up (Email OTP)
-            </button>
-            <button
-              type="button"
-              role="tab"
               aria-selected={activeTab === 'login'}
               className={`purchase-auth-tab ${
                 activeTab === 'login' ? 'purchase-auth-tab--active' : ''
@@ -289,6 +278,17 @@ export const PurchaseAuthModal = ({
               onClick={() => handleSwitchTab('login')}
             >
               Sign In
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'signup'}
+              className={`purchase-auth-tab ${
+                activeTab === 'signup' ? 'purchase-auth-tab--active' : ''
+              }`}
+              onClick={() => handleSwitchTab('signup')}
+            >
+              Sign Up (Email OTP)
             </button>
           </div>
         )}

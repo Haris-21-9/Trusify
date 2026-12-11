@@ -104,7 +104,7 @@ export const App = () => {
   const [currentUser, setCurrentUser] = useState(readStoredUser);
   const [buyerToken, setBuyerToken] = useState(readStoredToken);
   const [isPurchaseAuthOpen, setIsPurchaseAuthOpen] = useState(false);
-  const [purchaseAuthTab, setPurchaseAuthTab] = useState('signup');
+  const [purchaseAuthTab, setPurchaseAuthTab] = useState('login');
   const [pendingPurchaseAction, setPendingPurchaseAction] = useState(null);
   const [isBuyerHubOpen, setIsBuyerHubOpen] = useState(false);
   const [buyerHubTab, setBuyerHubTab] = useState('orders');
@@ -292,7 +292,7 @@ export const App = () => {
     showToast(`Added ${quantity} × "${product.title}" to cart`);
   };
 
-  const openPurchaseAuthGate = (actionPayload, preferredTab = 'signup') => {
+  const openPurchaseAuthGate = (actionPayload, preferredTab = 'login') => {
     setPendingPurchaseAction(actionPayload);
     setPurchaseAuthTab(preferredTab);
     setIsPurchaseAuthOpen(true);
@@ -307,7 +307,7 @@ export const App = () => {
           quantity,
           mode: 'add_to_cart',
         },
-        'signup'
+        'login'
       );
       return;
     }
@@ -323,7 +323,7 @@ export const App = () => {
           quantity,
           mode: 'buy_now',
         },
-        'signup'
+        'login'
       );
       return;
     }
@@ -342,7 +342,7 @@ export const App = () => {
         quantity: totalQty || 1,
         mode: 'checkout',
       },
-      'signup'
+      'login'
     );
   };
 

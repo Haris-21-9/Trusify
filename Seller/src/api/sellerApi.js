@@ -29,17 +29,43 @@ export const decodeJwtPayload = (token) => {
   }
 };
 
+const isAllowedSellerRole = (role) => {
+  const normalized = String(role || '').toLowerCase();
+  return normalized === 'seller' || normalized === 'admin';
+};
+
 export const getStoredSellerSession = () => {
   try {
     const rawUser = localStorage.getItem('trusify_user');
-    const token =
-      localStorage.getItem('trusify_seller_token') ||
-      localStorage.getItem('trusify_token');
-    const user = rawUser ? JSON.parse(rawUser) : null;
+    const parsedUser = rawUser ? JSON.parse(rawUser) : null;
+    const sellerSpecificToken = localStorage.getItem('trusify_seller_token') || '';
+    const sharedToken = localStorage.getItem('trusify_token') || '';
+
+    let token = '';
+    let jwtPayload = null;
+
+    if (sellerSpecificToken) {
+      const payload = decodeJwtPayload(sellerSpecificToken);
+      if (isAllowedSellerRole(payload?.role)) {
+        token = sellerSpecificToken;
+        jwtPayload = payload;
+      } else {
+        localStorage.removeItem('trusify_seller_token');
+      }
+    }
+
+    if (!token && sharedToken) {
+      const payload = decodeJwtPayload(sharedToken);
+      if (isAllowedSellerRole(payload?.role)) {
+        token = sharedToken;
+        jwtPayload = payload;
+      }
+    }
+
+    const user = parsedUser && isAllowedSellerRole(parsedUser.role) ? parsedUser : null;
     const storedVendorId = localStorage.getItem('trusify_seller_vendor_id') || '';
-    const jwtPayload = token ? decodeJwtPayload(token) : null;
     const vendorId =
-      storedVendorId || user?._id || jwtPayload?.id || jwtPayload?._id || '';
+      token ? storedVendorId || user?._id || jwtPayload?.id || jwtPayload?._id || '' : '';
     const launchedByAdmin = localStorage.getItem('trusify_launched_by_admin') === 'true';
     const adminReturnUrl = localStorage.getItem('trusify_admin_return_url') || '';
     return {
@@ -116,7 +142,7 @@ const requestJson = async (path, options = {}) => {
 export const loginSellerApi = (payload) =>
   requestJson('/auth/login', {
     method: 'POST',
-    body: JSON.stringify(payload),
+    body: JSON.stringify({ ...payload, portal: 'seller' }),
   });
 
 export const verifySeller2FaApi = (payload) =>

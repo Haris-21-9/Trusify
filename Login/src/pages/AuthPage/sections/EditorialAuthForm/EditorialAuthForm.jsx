@@ -18,6 +18,7 @@ import './EditorialAuthForm.css';
 
 export const EditorialAuthForm = ({
   authMode,
+  initialRole = 'customer',
   onChangeMode,
   brandName = 'Trusify',
   brandLogoUrl = '',
@@ -33,7 +34,9 @@ export const EditorialAuthForm = ({
   }, [brandLogoUrl]);
 
   const [authMethod, setAuthMethod] = useState(defaultAuthMethod);
-  const [signupRole, setSignupRole] = useState('customer');
+  const [signupRole, setSignupRole] = useState(
+    initialRole === 'seller' ? 'seller' : 'customer'
+  );
   const [fullName, setFullName] = useState('');
   const [storeName, setStoreName] = useState('');
   const [email, setEmail] = useState('');

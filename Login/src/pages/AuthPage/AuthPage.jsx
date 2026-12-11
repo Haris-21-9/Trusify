@@ -50,6 +50,7 @@ const applyLoginBrowserIdentity = (tabTitle, logoUrl) => {
 
 export const AuthPage = ({
   initialMode = 'login',
+  initialRole = 'customer',
   onBackToStore,
   onAuthSuccess,
 }) => {
@@ -144,6 +145,7 @@ export const AuthPage = ({
 
       <EditorialAuthForm
         authMode={authMode}
+        initialRole={initialRole}
         onChangeMode={setAuthMode}
         brandName={config.brandName}
         brandLogoUrl={config.brandLogoUrl}

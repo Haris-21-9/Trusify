@@ -61,6 +61,103 @@ const signToken = (user) => {
   );
 };
 
+const getConfiguredAdminEnv = () => ({
+  email: String(process.env.ADMIN_EMAIL || '').trim().toLowerCase(),
+  password: String(process.env.ADMIN_PASSWORD || '').trim(),
+  adminUserId: String(process.env.ADMIN_USER_ID || 'ADM-1001').trim().toUpperCase(),
+  name: String(process.env.ADMIN_NAME || 'Trusify Super Admin').trim(),
+});
+
+const resolvePortalOrigin = (req) => {
+  const raw = String(
+    req.body?.portal || req.body?.terminal || req.headers['x-terminal-source'] || ''
+  )
+    .trim()
+    .toLowerCase();
+  if (raw === 'admin' || raw === 'admin-terminal') return 'admin';
+  if (raw === 'seller' || raw === 'seller-terminal') return 'seller';
+  if (raw === 'customer' || raw === 'customer-terminal') return 'customer';
+  return '';
+};
+
+const validatePortalRole = (portal, role) => {
+  const normalizedRole = String(role || '').toLowerCase();
+  if (portal === 'admin' && normalizedRole !== 'admin') {
+    return normalizedRole === 'customer'
+      ? 'Access denied: Buyer accounts are strictly blocked from the Admin portal.'
+      : 'Access denied: Only authorized Administrators can access the Admin portal.';
+  }
+  if (portal === 'seller') {
+    if (normalizedRole === 'customer') {
+      return 'Access denied: Buyer accounts are strictly blocked from the Seller terminal. Please use the Customer storefront.';
+    }
+    if (normalizedRole !== 'seller' && normalizedRole !== 'admin') {
+      return 'Access denied: Only Seller accounts can access the Seller terminal.';
+    }
+  }
+  return null;
+};
+
+const authenticateConfiguredEnvAdmin = async (identifier, password) => {
+  const envAdmin = getConfiguredAdminEnv();
+  if (!envAdmin.email || !envAdmin.password) return null;
+
+  const rawId = String(identifier || '').trim();
+  const normalizedEmailInput = rawId.toLowerCase();
+  const normalizedAdminIdInput = rawId.toUpperCase();
+  const identifierMatches =
+    normalizedEmailInput === envAdmin.email ||
+    (envAdmin.adminUserId && normalizedAdminIdInput === envAdmin.adminUserId);
+
+  if (!identifierMatches || String(password || '') !== envAdmin.password) {
+    return null;
+  }
+
+  let adminUser = await User.findOne({ email: envAdmin.email });
+  if (!adminUser && envAdmin.adminUserId) {
+    adminUser = await User.findOne({ adminUserId: envAdmin.adminUserId });
+  }
+
+  if (adminUser && adminUser.role !== 'admin') {
+    return { blockedRole: adminUser.role };
+  }
+
+  if (!adminUser) {
+    const idTaken = envAdmin.adminUserId
+      ? await User.exists({ adminUserId: envAdmin.adminUserId })
+      : false;
+    const assignedAdminId = idTaken
+      ? `ADM-${Math.floor(2000 + Math.random() * 7999)}`
+      : envAdmin.adminUserId || 'ADM-1001';
+
+    adminUser = await User.create({
+      name: envAdmin.name,
+      email: envAdmin.email,
+      password: envAdmin.password,
+      issuedPassword: envAdmin.password,
+      adminUserId: assignedAdminId,
+      role: 'admin',
+      isEmailVerified: true,
+      storeStatus: 'Active',
+      loginCount: 1,
+    });
+    return { adminUser, created: true };
+  }
+
+  const updateFields = { $inc: { loginCount: 1 } };
+  const setFields = { isEmailVerified: true, storeStatus: 'Active' };
+  if (!adminUser.adminUserId && envAdmin.adminUserId) {
+    const idTaken = await User.exists({ adminUserId: envAdmin.adminUserId, _id: { $ne: adminUser._id } });
+    if (!idTaken) {
+      setFields.adminUserId = envAdmin.adminUserId;
+    }
+  }
+  updateFields.$set = setFields;
+
+  const updated = await User.findByIdAndUpdate(adminUser._id, updateFields, { new: true });
+  return { adminUser: updated || adminUser, created: false };
+};
+
 const sanitizeUser = (userDoc) => {
   const obj = userDoc.toObject ? userDoc.toObject() : { ...userDoc };
   delete obj.password;
@@ -470,10 +567,10 @@ const registerUser = async (req, res) => {
       });
     }
 
-    if (!['customer', 'seller', 'admin'].includes(role)) {
+    if (!['customer', 'seller'].includes(role)) {
       return res.status(400).json({
         success: false,
-        message: "Invalid role. Must be 'customer', 'seller', or 'admin'.",
+        message: "Invalid role. Public registration is restricted to 'customer' or 'seller'.",
       });
     }
 
@@ -575,10 +672,12 @@ const buildPhoneLoginQuery = (rawPhoneInput) => {
  * POST /api/auth/login
  * Direct Email/Phone + Password sign-in for verified Buyers, Sellers, and Admins (zero 2FA on login).
  * Unverified Buyers/Sellers (isEmailVerified === false) are prompted to complete their one-time Email OTP.
+ * Enforces strict portal isolation so Buyers are blocked from Admin & Seller terminals.
  */
 const loginUser = async (req, res) => {
   try {
     const { email, phone, password } = req.body || {};
+    const portal = resolvePortalOrigin(req);
 
     if ((!email && !phone) || !password) {
       return res.status(400).json({
@@ -598,10 +697,48 @@ const loginUser = async (req, res) => {
       : buildPhoneLoginQuery(phone);
 
     const user = await User.findOne(query).select('+password');
+
+    // Allow environment-configured Admin sign-in even before Admin is seeded in MongoDB
+    if (email && (!user || user.role === 'admin')) {
+      const envAdminAttempt = await authenticateConfiguredEnvAdmin(email, password);
+      if (envAdminAttempt?.blockedRole) {
+        return res.status(403).json({
+          success: false,
+          code: 'ROLE_FORBIDDEN_FOR_PORTAL',
+          message: 'Configured Admin account conflicts with a non-admin role.',
+        });
+      }
+      if (envAdminAttempt?.adminUser) {
+        const adminDoc = envAdminAttempt.adminUser;
+        const currentLoginCount = adminDoc.loginCount || 1;
+        const token = signToken(adminDoc);
+        return res.json({
+          success: true,
+          message: 'Admin login successful.',
+          token,
+          user: sanitizeUser(adminDoc),
+          name: adminDoc.name,
+          storeName: adminDoc.storeName,
+          loginCount: currentLoginCount,
+          isFirstLogin: currentLoginCount === 1,
+          routing: TERMINAL_ROUTES.admin,
+        });
+      }
+    }
+
     if (!user) {
       return res.status(401).json({
         success: false,
         message: 'Invalid credentials.',
+      });
+    }
+
+    const portalBlockMsg = validatePortalRole(portal, user.role);
+    if (portalBlockMsg) {
+      return res.status(403).json({
+        success: false,
+        code: 'ROLE_FORBIDDEN_FOR_PORTAL',
+        message: portalBlockMsg,
       });
     }
 
@@ -852,33 +989,119 @@ const updateProfile = async (req, res) => {
 };
 
 /**
- * POST /api/auth/admin/session
- * Issues a direct session token for the Admin Dashboard (Admin has no separate login screen).
+ * POST /api/auth/admin/login
+ * Dedicated Super Admin login supporting MongoDB admin accounts and .env ADMIN_EMAIL / ADMIN_USER_ID + ADMIN_PASSWORD.
+ * Strictly blocks buyers (customer) and sellers from Admin access.
  */
-const getAdminDirectSession = async (req, res) => {
+const adminLogin = async (req, res) => {
   try {
-    const adminUser = await User.findOne({ role: 'admin' }).sort({ createdAt: 1 });
-    if (!adminUser) {
-      return res.status(404).json({
+    const { identifier, email, adminUserId, password } = req.body || {};
+    const cleanId = String(identifier || email || adminUserId || '').trim();
+    const cleanPassword = String(password || '');
+
+    if (!cleanId || !cleanPassword) {
+      return res.status(400).json({
         success: false,
-        message: 'No Super Admin account found in database.',
+        message: 'Admin email or Admin ID and password are required.',
       });
     }
 
-    const token = signToken(adminUser);
+    const existingAnyRole = await User.findOne({
+      $or: [
+        { email: cleanId.toLowerCase() },
+        { adminUserId: cleanId.toUpperCase() },
+        { vendorUserId: cleanId.toUpperCase() },
+      ],
+    }).select('+password');
+
+    if (existingAnyRole && existingAnyRole.role !== 'admin') {
+      return res.status(403).json({
+        success: false,
+        code: 'ROLE_FORBIDDEN_FOR_PORTAL',
+        message: validatePortalRole('admin', existingAnyRole.role),
+      });
+    }
+
+    const envAttempt = await authenticateConfiguredEnvAdmin(cleanId, cleanPassword);
+    if (envAttempt?.blockedRole) {
+      return res.status(403).json({
+        success: false,
+        code: 'ROLE_FORBIDDEN_FOR_PORTAL',
+        message: validatePortalRole('admin', envAttempt.blockedRole),
+      });
+    }
+
+    if (envAttempt?.adminUser) {
+      const adminDoc = envAttempt.adminUser;
+      const token = signToken(adminDoc);
+      return res.json({
+        success: true,
+        message: 'Admin authentication successful.',
+        token,
+        user: sanitizeUser(adminDoc),
+        loginCount: adminDoc.loginCount || 1,
+        isFirstLogin: (adminDoc.loginCount || 1) === 1,
+        routing: TERMINAL_ROUTES.admin,
+      });
+    }
+
+    if (!existingAnyRole) {
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid Admin credentials.',
+      });
+    }
+
+    if (existingAnyRole.storeStatus === 'Suspended') {
+      return res.status(403).json({
+        success: false,
+        message: 'Admin account suspended.',
+      });
+    }
+
+    const isMatch = await existingAnyRole.comparePassword(cleanPassword);
+    if (!isMatch) {
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid Admin credentials.',
+      });
+    }
+
+    const updatedAdmin = await User.findByIdAndUpdate(
+      existingAnyRole._id,
+      { $inc: { loginCount: 1 } },
+      { new: true }
+    );
+    const adminDoc = updatedAdmin || existingAnyRole;
+    const token = signToken(adminDoc);
+
     return res.json({
       success: true,
+      message: 'Admin authentication successful.',
       token,
-      user: sanitizeUser(adminUser),
+      user: sanitizeUser(adminDoc),
+      loginCount: adminDoc.loginCount || 1,
+      isFirstLogin: (adminDoc.loginCount || 1) === 1,
       routing: TERMINAL_ROUTES.admin,
     });
   } catch (error) {
     return res.status(500).json({
       success: false,
-      message: 'Failed to establish Admin Dashboard session.',
+      message: 'Admin login failed.',
       error: error.message,
     });
   }
+};
+
+/**
+ * POST /api/auth/admin/session
+ * Passwordless direct Admin session is disabled; Admin must sign in via /api/auth/admin/login.
+ */
+const getAdminDirectSession = async (_req, res) => {
+  return res.status(403).json({
+    success: false,
+    message: 'Passwordless admin session is disabled. Please sign in with Administrator credentials.',
+  });
 };
 
 module.exports = {
@@ -887,6 +1110,7 @@ module.exports = {
   signupResendEmailOtp,
   registerUser,
   loginUser,
+  adminLogin,
   getAdminDirectSession,
   register: registerUser,
   login: loginUser,
