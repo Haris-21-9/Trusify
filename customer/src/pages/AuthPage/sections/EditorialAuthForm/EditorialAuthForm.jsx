@@ -378,7 +378,7 @@ export const EditorialAuthForm = ({
                     <input
                       id="editorial-fullname"
                       type="text"
-                      placeholder="Ayesha Khan"
+                      placeholder="Enter your full name"
                       value={fullName}
                       onChange={(e) => {
                         setFullName(e.target.value);

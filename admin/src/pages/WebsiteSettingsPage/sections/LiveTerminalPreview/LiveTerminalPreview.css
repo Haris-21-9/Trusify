@@ -152,6 +152,25 @@
   border-radius: 7px;
 }
 
+.preview-mobile-launcher-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #FF5A1F 0%, #FF7A45 100%);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(255, 90, 31, 0.28);
+}
+
+.preview-mobile-launcher-icon .preview-favicon-letter {
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
 .preview-favicon-img {
   width: 100%;
   height: 100%;

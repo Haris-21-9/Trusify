@@ -8,6 +8,7 @@ const DEFAULT_BRAND_SETTINGS = {
   adminTerminalName: 'Trusify — Super Admin Command Center',
   customerTerminalName: 'Trusify — Online AI Marketplace',
   sellerTerminalName: 'Trusify Seller Portal — Vendor Workspace',
+  mobileTerminalName: 'Trusify',
   loginPageBrandName: 'Trusify',
   loginBrowserTabTitle: 'Trusify — Sign In & Create Account',
   loginHeroHeadline: 'Seasonal Flagship Collection Sale',
@@ -17,6 +18,7 @@ const DEFAULT_BRAND_SETTINGS = {
   loginLogoUrl: '',
   loginCtaColor: '#0F172A',
   brandLogoUrl: '',
+  mobileLogoUrl: '',
   supportEmail: 'support@trusify.pk',
   currencySymbol: 'PKR',
   salesTaxRate: 5.0,
@@ -49,6 +51,11 @@ const brandSettingsSchema = new mongoose.Schema(
       type: String,
       trim: true,
       default: DEFAULT_BRAND_SETTINGS.sellerTerminalName,
+    },
+    mobileTerminalName: {
+      type: String,
+      trim: true,
+      default: DEFAULT_BRAND_SETTINGS.mobileTerminalName,
     },
     loginPageBrandName: {
       type: String,
@@ -86,6 +93,11 @@ const brandSettingsSchema = new mongoose.Schema(
       default: '#0F172A',
     },
     brandLogoUrl: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    mobileLogoUrl: {
       type: String,
       trim: true,
       default: '',

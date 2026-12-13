@@ -51,6 +51,7 @@ export const DEFAULT_BRAND_CONFIG = {
   adminTerminalName: 'Trusify — Super Admin Command Center',
   customerTerminalName: 'Trusify — Online AI Marketplace',
   sellerTerminalName: 'Trusify Seller Portal — Vendor Workspace',
+  mobileTerminalName: 'Trusify',
   loginPageBrandName: 'Trusify',
   loginBrowserTabTitle: 'Trusify — Sign In & Create Account',
   loginHeroHeadline: 'Seasonal Flagship Collection Sale',
@@ -60,6 +61,7 @@ export const DEFAULT_BRAND_CONFIG = {
   loginLogoUrl: '',
   loginCtaColor: '#0F172A',
   brandLogoUrl: '',
+  mobileLogoUrl: '',
   supportEmail: 'support@trusify.pk',
   currencySymbol: 'PKR',
   salesTaxRate: 5.0,
@@ -261,12 +263,14 @@ export default function WebsiteSettingsPage({
               }`}
             >
               <CheckCircle2 size={12} />
-              {draft.maintenanceMode ? 'Maintenance Mode' : '4 Terminals Synced'}
+              {draft.maintenanceMode
+                ? 'Maintenance Mode'
+                : `${connectedTerminals.length || 5} Terminals Synced`}
             </span>
           </div>
 
           <p>
-            Manage unified brand identity, terminal tab titles, browser favicons, and Editorial 50/50 Login Page branding from one place
+            Manage unified brand identity, terminal tab titles, browser favicons, Mobile App branding, and Editorial 50/50 Login Page branding from one place
           </p>
         </div>
 
@@ -333,8 +337,8 @@ export default function WebsiteSettingsPage({
           {loading
             ? 'Loading unified brand config...'
             : isDirty
-              ? 'Live preview active — save to sync across all 4 terminals'
-              : 'Brand & Login Gateway synced with MongoDB'}
+              ? `Live preview active — save to sync across all ${connectedTerminals.length || 5} terminals`
+              : 'Brand, Mobile App & Login Gateway synced with MongoDB'}
         </span>
 
         <div className="website-settings-footer__actions">

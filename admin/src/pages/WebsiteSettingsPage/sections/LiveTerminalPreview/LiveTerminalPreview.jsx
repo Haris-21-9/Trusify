@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import {
   Monitor,
+  Smartphone,
   CheckCircle2,
   AlertTriangle,
 } from 'lucide-react';
@@ -12,6 +13,7 @@ const FILTER_PILLS = [
   { id: 'seller', label: 'Seller' },
   { id: 'admin', label: 'Admin' },
   { id: 'login', label: 'Login' },
+  { id: 'mobile', label: 'Mobile' },
 ];
 
 const DEFAULT_HERO_FALLBACK =
@@ -27,6 +29,10 @@ export default function LiveTerminalPreview({
 
   const brandName = String(values.mainBrandName || 'Trusify').trim() || 'Trusify';
   const brandLogo = String(values.brandLogoUrl || '').trim();
+  const mobileBrandName =
+    String(values.mobileTerminalName || brandName).trim() || brandName;
+  const mobileLogo =
+    String(values.mobileLogoUrl || '').trim() || brandLogo;
   const loginBrandName =
     String(values.loginPageBrandName || brandName).trim() || brandName;
   const loginLogo =
@@ -94,7 +100,7 @@ export default function LiveTerminalPreview({
             <h3>Live Browser Tabs &amp; Terminal Preview</h3>
           </div>
           <p>
-            Real-time sync across {connectedTerminals.length || 4} terminals ({brandName})
+            Real-time sync across {connectedTerminals.length || 5} terminals ({brandName})
           </p>
         </div>
 
@@ -165,6 +171,50 @@ export default function LiveTerminalPreview({
             </div>
           ))}
       </div>
+
+      {/* Live Mobile App Terminal Preview */}
+      {showCard('mobile') && (
+        <div className="preview-chrome-card">
+          <div className="preview-chrome-bar">
+            <div className="preview-chrome-dots" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+            </div>
+            <div className="preview-chrome-tab">
+              <span className="preview-favicon-box">
+                <Smartphone size={11} />
+              </span>
+              <span className="preview-tab-text">{mobileBrandName} Mobile App</span>
+            </div>
+            <span className="preview-chrome-url">com.trusify.marketplace</span>
+          </div>
+
+          <div className="preview-terminal-mini-body">
+            <div className="preview-terminal-mini-brand">
+              <span className="preview-mobile-launcher-icon">
+                {renderFavicon(mobileLogo, mobileBrandName.charAt(0).toUpperCase())}
+              </span>
+              <div>
+                <strong>{mobileBrandName}</strong>
+                <small>Android &amp; iOS Mobile App</small>
+              </div>
+            </div>
+            <span
+              className={`preview-status-chip ${
+                values.maintenanceMode ? 'is-warning' : 'is-live'
+              }`}
+            >
+              {values.maintenanceMode ? (
+                <AlertTriangle size={11} />
+              ) : (
+                <CheckCircle2 size={11} />
+              )}
+              <span>{values.maintenanceMode ? 'Maintenance Mode' : 'Mobile App Live'}</span>
+            </span>
+          </div>
+        </div>
+      )}
 
       {/* Live Login Gateway Browser Tab + 50/50 Editorial Split Card Preview */}
       {showCard('login') && (

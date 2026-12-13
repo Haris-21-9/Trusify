@@ -219,7 +219,7 @@ export default function ProvisionVendorModal({
                 className="provision-field__input"
                 value={formState.ownerName}
                 onChange={(e) => handleChange('ownerName', e.target.value)}
-                placeholder="e.g. Ayesha Khan"
+                placeholder="Enter owner's full name"
                 required
               />
             </label>

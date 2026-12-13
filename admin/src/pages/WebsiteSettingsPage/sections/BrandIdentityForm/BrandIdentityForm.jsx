@@ -10,6 +10,7 @@ import {
   Percent,
   Wrench,
   Monitor,
+  Smartphone,
 } from 'lucide-react';
 import './BrandIdentityForm.css';
 
@@ -217,7 +218,7 @@ export default function BrandIdentityForm({
             />
           </label>
 
-          <label className="brand-form-field brand-form-field--full">
+          <label className="brand-form-field">
             <span className="brand-form-label">
               <Monitor size={13} /> Admin Terminal Title
             </span>
@@ -227,6 +228,19 @@ export default function BrandIdentityForm({
               value={values.adminTerminalName}
               onChange={(e) => onChange('adminTerminalName', e.target.value)}
               placeholder="Trusify — Super Admin Command Center"
+            />
+          </label>
+
+          <label className="brand-form-field">
+            <span className="brand-form-label">
+              <Smartphone size={13} /> Mobile App Name
+            </span>
+            <input
+              type="text"
+              className="brand-form-input"
+              value={values.mobileTerminalName}
+              onChange={(e) => onChange('mobileTerminalName', e.target.value)}
+              placeholder="Trusify"
             />
           </label>
 
@@ -263,15 +277,28 @@ export default function BrandIdentityForm({
           </label>
         </div>
 
-        <ImageUploadRow
-          label="Master Brand Logo & Browser Favicon"
-          hint="PNG, JPG, SVG, or WebP · Applied to Sidebar & browser tabs"
-          value={values.brandLogoUrl}
-          placeholder="https://example.com/trusify-logo.png"
-          maxDim={256}
-          onChange={(val) => onChange('brandLogoUrl', val)}
-          onErrorToast={onErrorToast}
-        />
+        <div className="brand-media-stack">
+          <ImageUploadRow
+            label="Master Brand Logo & Browser Favicon"
+            hint="PNG, JPG, SVG, or WebP · Applied across Web Terminals & Mobile App"
+            value={values.brandLogoUrl}
+            placeholder="https://example.com/trusify-logo.png"
+            maxDim={256}
+            onChange={(val) => onChange('brandLogoUrl', val)}
+            onErrorToast={onErrorToast}
+          />
+
+          <ImageUploadRow
+            label="Mobile App Logo (Optional Override)"
+            hint="PNG, JPG, SVG, or WebP · Leave empty to use Master Brand Logo (or default website T mark)"
+            value={values.mobileLogoUrl}
+            placeholder="https://example.com/trusify-mobile-logo.png"
+            resetLabel="Use Master Logo"
+            maxDim={256}
+            onChange={(val) => onChange('mobileLogoUrl', val)}
+            onErrorToast={onErrorToast}
+          />
+        </div>
 
         <div className="brand-toggle-row">
           <div className="brand-toggle-row__copy">

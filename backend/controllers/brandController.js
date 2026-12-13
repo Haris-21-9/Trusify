@@ -50,6 +50,11 @@ const CONNECTED_TERMINALS = [
       'https://trusify-login-chi.vercel.app'
     ),
   },
+  {
+    id: 'mobile',
+    name: 'Mobile App (Android / iOS)',
+    origin: 'com.trusify.marketplace',
+  },
 ];
 
 const getOrCreateBrandConfig = () =>
@@ -105,12 +110,18 @@ const formatBrandPayload = async (doc) => {
     String(doc.brandLogoUrl || '').trim() ||
     '';
 
+  const resolvedMobileLogoUrl =
+    String(doc.mobileLogoUrl || '').trim() ||
+    String(doc.brandLogoUrl || '').trim() ||
+    '';
+
   return {
     config: {
       ...DEFAULT_BRAND_SETTINGS,
       ...doc,
       resolvedLoginHeroImageUrl,
       resolvedLoginLogoUrl,
+      resolvedMobileLogoUrl,
     },
     featuredProduct: featuredProduct || null,
     availableProductImages,
@@ -136,6 +147,7 @@ const getBrandConfig = async (_req, res) => {
           ...DEFAULT_BRAND_SETTINGS,
           resolvedLoginHeroImageUrl: DEFAULT_LOGIN_HERO_IMAGE,
           resolvedLoginLogoUrl: '',
+          resolvedMobileLogoUrl: '',
         },
         featuredProduct: null,
         availableProductImages: [],
@@ -161,6 +173,7 @@ const getBrandConfig = async (_req, res) => {
         ...DEFAULT_BRAND_SETTINGS,
         resolvedLoginHeroImageUrl: DEFAULT_LOGIN_HERO_IMAGE,
         resolvedLoginLogoUrl: '',
+        resolvedMobileLogoUrl: '',
       },
       featuredProduct: null,
       availableProductImages: [],
@@ -202,6 +215,11 @@ const updateBrandConfig = async (req, res) => {
         140
       ),
       sellerTerminalName: sanitizeText(body.sellerTerminalName, current.sellerTerminalName, 140),
+      mobileTerminalName: sanitizeText(
+        body.mobileTerminalName,
+        current.mobileTerminalName || DEFAULT_BRAND_SETTINGS.mobileTerminalName,
+        80
+      ),
       loginPageBrandName: sanitizeText(
         body.loginPageBrandName,
         current.loginPageBrandName,
@@ -222,6 +240,7 @@ const updateBrandConfig = async (req, res) => {
           ? body.loginCtaColor.trim().toUpperCase()
           : current.loginCtaColor || '#0F172A',
       brandLogoUrl: sanitizeMedia(body.brandLogoUrl, current.brandLogoUrl),
+      mobileLogoUrl: sanitizeMedia(body.mobileLogoUrl, current.mobileLogoUrl || ''),
       supportEmail:
         typeof body.supportEmail === 'string' && body.supportEmail.trim()
           ? body.supportEmail.trim().toLowerCase()

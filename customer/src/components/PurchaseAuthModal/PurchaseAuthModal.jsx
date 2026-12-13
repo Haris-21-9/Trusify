@@ -386,7 +386,7 @@ export const PurchaseAuthModal = ({
                 <User size={16} className="purchase-auth-input-icon" />
                 <input
                   type="text"
-                  placeholder="Ayesha Khan"
+                  placeholder="Enter your full name"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   autoComplete="name"
